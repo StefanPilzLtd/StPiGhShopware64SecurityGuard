@@ -64,6 +64,10 @@ final class Settings
     {
         $value = $this->config->get('STPiGhShopware64SecurityGuard.config.' . $key);
 
-        return $value !== null ? $value : $this->config->get('Sw64SecurityGuard.config.' . $key);
+        if ($value !== null) { return $value; }
+        // get() filters out inactive plugins. The legacy identity must be inactive during handover.
+        $legacy = $this->config->getDomain('Sw64SecurityGuard.config.');
+
+        return $legacy['Sw64SecurityGuard.config.' . $key] ?? null;
     }
 }

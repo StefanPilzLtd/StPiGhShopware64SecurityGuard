@@ -23,7 +23,9 @@ final class IdentityTest extends TestCase
     {
         $values = ['Sw64SecurityGuard.config.blockRemoteMedia' => false, 'Sw64SecurityGuard.config.allowedHosts' => 'legacy.example.test', 'Sw64SecurityGuard.config.approvedWebhookIds' => str_repeat('a', 32)];
         $config = $this->createMock(SystemConfigService::class);
-        $config->method('get')->willReturnCallback(static function (string $key) use (&$values) { return $values[$key] ?? null; });
+        // Emulate core filtering legacy get() values because the old plugin is now inactive.
+        $config->method('get')->willReturnCallback(static function (string $key) use (&$values) { return strpos($key, 'STPiGhShopware64SecurityGuard.config.') === 0 ? ($values[$key] ?? null) : null; });
+        $config->method('getDomain')->with('Sw64SecurityGuard.config.')->willReturnCallback(static function () use (&$values): array { return $values; });
         $settings = new Settings($config);
         self::assertFalse($settings->enabled('blockRemoteMedia'));
         self::assertSame('legacy.example.test', $settings->allowedHosts());
