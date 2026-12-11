@@ -10,10 +10,10 @@ VERSION = json.loads((ROOT / 'composer.json').read_text())['version']
 DIST = ROOT / 'dist'
 DIST.mkdir(exist_ok=True)
 archive = DIST / ('Sw64SecurityGuard-' + VERSION + '.zip')
-files = [ROOT / name for name in ('composer.json', 'LICENSE', 'README.md', 'README.de.md', 'SECURITY.md', 'CHANGELOG.md')]
+files = [ROOT / name for name in ('composer.json', 'LICENSE', 'README.md', 'README.de.md', 'SECURITY.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md')]
 files += sorted((ROOT / 'src').rglob('*'))
 files += sorted((ROOT / 'docs').rglob('*.md'))
-files += [ROOT / 'docs/validation-kernel.json']
+files += [ROOT / 'docs/validation-kernel.json', ROOT / 'docs/validation-matrix.json']
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as output:
     directories = {'Sw64SecurityGuard/'}
     for path in files:

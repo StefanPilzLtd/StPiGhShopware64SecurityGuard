@@ -42,6 +42,17 @@ final class Settings
         return self::DEFAULTS[$key];
     }
 
+    public function approvedWebhookIds(): array
+    {
+        $value = $this->config->get('Sw64SecurityGuard.config.approvedWebhookIds');
+        if (!is_string($value)) { return []; }
+        $ids = preg_split('/[\s,;]+/', strtolower($value), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return array_values(array_unique(array_filter($ids, static function (string $id): bool {
+            return (bool) preg_match('/\A[0-9a-f]{32}\z/D', $id);
+        })));
+    }
+
     public function allowedHosts(): string
     {
         $hosts = $this->config->get('Sw64SecurityGuard.config.allowedHosts');

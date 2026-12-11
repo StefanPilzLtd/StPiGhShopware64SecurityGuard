@@ -15,6 +15,8 @@ final class ConfigurationTest extends TestCase
         $services = new DOMDocument();
         self::assertTrue($services->load($root . '/src/Resources/config/services.xml', LIBXML_NONET));
         self::assertGreaterThan(0, $services->getElementsByTagName('service')->length);
+        $di = dirname((new ReflectionClass(\Symfony\Component\DependencyInjection\ContainerBuilder::class))->getFileName());
+        self::assertTrue($services->schemaValidate($di . '/Loader/schema/dic/services/services-1.0.xsd'));
     }
 
     public function testPluginMetadataIdentifiesOnlyTheGenericPlugin(): void
@@ -25,4 +27,12 @@ final class ConfigurationTest extends TestCase
         self::assertSame('MIT', $metadata['license']);
         self::assertTrue(class_exists($metadata['extra']['shopware-plugin-class']));
     }
+    public function testDecoratedOrderEndpointKeepsRequiredEntityAnnotation(): void
+    {
+        $reader = new \Doctrine\Common\Annotations\AnnotationReader();
+        $method = new ReflectionMethod(\Sw64SecurityGuard\SalesChannel\SafeOrderRoute::class, 'load');
+        $annotation = $reader->getMethodAnnotation($method, \Shopware\Core\Framework\Routing\Annotation\Entity::class);
+        self::assertNotNull($annotation);
+    }
+
 }

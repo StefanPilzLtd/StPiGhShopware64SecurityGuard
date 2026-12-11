@@ -1,22 +1,36 @@
-# Validation
+# Validation — 0.2.0
 
-Validation uses isolated synthetic test fixtures, not a production shop. The regression suite checks malformed and valid aggregation input, nesting, legitimate Twig arrow functions, rejected non-closure callbacks, request event ordering with the real Shopware JSON listener, normal account data, password boundaries, recovery hosts including trusted proxies, media restrictions, legacy versioned routes, configuration defaults, privacy-conscious logs, privileged DAL contexts and actual changesets for token revocation.
+All results below use isolated synthetic fixtures, never a production shop. Passing them does not establish complete CVE coverage, third-party compatibility or production approval.
 
-The GitHub Actions workflow resolves exact Shopware core versions in disposable projects and runs the same suite. It also checks PHP syntax, configuration schema, service XML and reproducible archive packaging. A green run demonstrates those checks on that commit; it does not demonstrate all application workflows or all exploit variants.
+## Local regression matrix — 2026-12-11
 
-## Local results — 2026-12-11
+| Core | PHP | Tests | Assertions | Intentional skips |
+| --- | --- | --- | --- | --- |
+| 6.4.0.0 | 7.4.33 | 159 | 249 | 2 |
+| 6.4.16.0 | 7.4.33 | 159 | 252 | 0 |
+| 6.4.20.2 | 7.4.33 | 159 | 252 | 0 |
+| 6.4.16.0 | 8.3.25 | 159 | 252 | 0 |
 
-| Core | PHP | Regression suite |
-| --- | --- | --- |
-| 6.4.0.0 | 7.4.33 | 106 tests, 168 assertions passed |
-| 6.4.16.0 | 7.4.33 | 106 tests, 168 assertions passed |
-| 6.4.20.2 | 7.4.33 | 106 tests, 168 assertions passed |
-| 6.4.16.0 | 8.3.25 | 106 tests, 168 assertions passed |
+There were no failures or errors. The two early-6.4 skips concern the absent feature tag and absent core rate-limiter service; neither can be exercised on that core. Boundary versions use separately resolved dependency projects. See [machine-readable matrix](validation-matrix.json).
 
-Each suite includes the actual core `PluginExtractor` installing and replacing the built release ZIP. The boundary versions use separately resolved core dependency projects. These are class-level/parser/listener/schema/archive tests; they are not full application boots for every core release.
+The suite covers malformed and valid aggregation input; nested identifiers; real core JSON event ordering; request/media restrictions; exact guest order filters; persisted ownership decisions; conflicting payment IDs; customer logout identity invalidation; template Context aliases/methods/sources; feature-tag string compilation; original and combined CSP policies; restricted clone/config/extension actions; XML DTD/parameter entities/XInclude without external reads; unsafe ZIP paths/roots; pre-extraction rejection preserving an existing installation; reviewed webhook delivery, redirects and nonseekable request bodies. The actual core `PluginExtractor` plus the new preflight installs and replaces the exact built upload archive.
 
-A separate **fresh Shopware 6.4.16.0 installation on PHP 8.3.25** passed **20 kernel/API checks**: plugin installation/activation, actual Twig extension ordering, ordinary arrow templates, denied string callbacks, normal Store API products/cart, denied client criteria, password/recovery restrictions, Administration HTML/login, configuration access, extension locking/unlocking and persisted DAL changesets. Existing refresh tokens survived an unchanged email; a changed email revoked them. The generic plugin was the only additional plugin. See the [sanitized check record](validation-kernel.json).
+All 44 PHP files (source, unit tests and kernel scripts) passed PHP 7.4 syntax validation. System-config XML validates against tested core schemas; service XML validates against Symfony's schema. The upload archive is deterministic within the tested build environment and produced byte-identical hashes on repeated builds.
 
-PHP 8.3 was used as an additional plugin regression environment; this does not establish upstream support for that PHP/core combination. No browser checkout, live payment provider, production data or deployed customer shop was used. Full end-to-end testing on every 6.4 release remains outstanding.
+## Actual kernel/API checks
 
-The archive build was repeated with byte-identical SHA-256 output. All source/test PHP passed PHP 7.4 syntax validation, configuration XML validated against the tested cores, and Composer metadata validated (the expected version-field advisory is retained because the upload ZIP needs a version). Test dependencies are intentionally old and may carry known vulnerabilities. No test fixture is suitable for a production deployment.
+The [sanitized check record](validation-kernel.json) records 35 passed local full-platform checks, including loading the actual extracted upload package. It uses a fresh isolated Shopware 6.4.16.0 base on PHP 8.3.25 with this plugin as its only additional plugin. Synthetic customers/guest orders, document metadata, restricted/full-admin OAuth users, product cloning, configuration writes and the local offline invoice payment handler are exercised. Foreign actions are rejected while owner/verified-guest operations work. An old context token cannot access customer data after actual Store API logout.
+
+Both the real synchronous webhook dispatcher and real queued-message handler are wired to the guard and exercised against an owned local receiver: missing approval, approval, then revocation. No event body is retained by the receiver. The fixture deliberately forces the synchronous branch and separately invokes the actual queue handler. Only named check results are published.
+
+The public [disposable kernel harness](../tests-kernel/README.md) and GitHub workflow create a fresh database/platform, install the exact newly built upload ZIP, and run these cases. Fixture service aliases exist only in the disposable project's configuration. No test aliases or dependencies ship in the ZIP.
+
+## Browser/JavaScript checks
+
+The Node regression checks SDK-envelope filtering, nested credential keys, preservation of ordinary API JSON/live login objects, custom replacer behavior and idempotent installation. A local Chromium test reproduces credential disclosure in an unguarded comparison page, then verifies removal on the guarded page across two real local origins, preservation of normal product data/login context, and execution under an exact strict CSP hash. The published legacy SDK 2.x message/EntityCollection layout is reproduced; this fixture does not boot the entire Administration or a third-party App.
+
+The hosted workflow contains five core/PHP regression jobs, a Chromium bridge/CSP job and a fresh full-platform kernel job. Consult the run for the specific commit for hosted outcomes. PHP 8.3 is an extra plugin regression environment, not evidence that upstream supports that PHP/core combination.
+
+## Remaining limits
+
+No live payment provider, real customer data, production deployment, complete browser checkout or independent penetration test was used. Full end-to-end testing on every 6.4 patch release, every guest-document UX and every third-party extension remains outstanding. Test dependencies are intentionally old and may carry known vulnerabilities; fixture projects must never be exposed as live shops. See [coverage and operational restrictions](coverage.md).

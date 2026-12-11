@@ -40,6 +40,8 @@ jobs:
         run: python3 bin/test-dependencies.py '${{ matrix.core }}'
       - name: Install fixture without plugins or scripts
         run: composer --working-dir=.test-runtime update --no-plugins --no-scripts --prefer-dist --no-progress --no-interaction
+      - name: Admin bridge JSON regression
+        run: node tests-js/admin-bridge.test.cjs
       - name: PHP syntax
         run: python3 bin/check-php.py
       - name: Reproducible upload archive
@@ -55,3 +57,75 @@ jobs:
           name: core-${{ matrix.core }}-php-${{ matrix.php }}
           path: dist/
           if-no-files-found: ignore
+
+  browser-bridge:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install isolated browser test dependency
+        run: npm install --prefix .browser-runtime --no-package-lock --no-save --ignore-scripts playwright@1.58.2
+      - name: Install Chromium
+        run: .browser-runtime/node_modules/.bin/playwright install --with-deps chromium
+      - name: Cross-origin bridge and CSP regression
+        env:
+          SW64_PLAYWRIGHT_MODULE: ${{ github.workspace }}/.browser-runtime/node_modules/playwright
+        run: node tests-js/browser-bridge.test.cjs
+
+  kernel-integration:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      SW64_KERNEL_PROJECT: ${{ github.workspace }}/.kernel-runtime
+      SW64_WEBHOOK_CAPTURE_URL: http://127.0.0.1:8765/hooks
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          extensions: curl, dom, fileinfo, gd, iconv, intl, mbstring, pdo_mysql, simplexml, xml, zip
+          tools: composer:2.2
+          coverage: none
+      - name: Build exact upload package and prepare disposable platform
+        run: |
+          python3 bin/check-archive.py
+          python3 bin/prepare-kernel.py
+      - name: Install legacy fixture without plugins or scripts
+        run: composer --working-dir=.kernel-runtime update --no-plugins --no-scripts --prefer-dist --no-progress --no-interaction
+      - name: Start isolated disposable MySQL
+        run: |
+          docker run --detach --rm --name sw64-guard-fixture-db --publish 127.0.0.1::3306 --env MYSQL_ALLOW_EMPTY_PASSWORD=yes --env MYSQL_ROOT_HOST=% mysql:8.0 --default-authentication-plugin=mysql_native_password --sql-mode=NO_ENGINE_SUBSTITUTION --innodb-flush-log-at-trx-commit=2 --sync-binlog=0
+          for attempt in $(seq 1 90); do
+            if docker exec sw64-guard-fixture-db mysqladmin --protocol=tcp --host=127.0.0.1 ping --silent; then break; fi
+            sleep 1
+          done
+          docker exec sw64-guard-fixture-db mysqladmin --protocol=tcp --host=127.0.0.1 ping --silent
+          SW64_TEST_DB_PORT=$(docker inspect --format '{{(index (index .NetworkSettings.Ports "3306/tcp") 0).HostPort}}' sw64-guard-fixture-db)
+          printf 'SW64_KERNEL_DATABASE_URL=mysql://root@127.0.0.1:%s/sw64_guard_fixture\n' "$SW64_TEST_DB_PORT" >> "$GITHUB_ENV"
+      - name: Install fresh core and exact release ZIP
+        run: |
+          php tests-kernel/console.php --static-loader system:install --create-database --force --basic-setup --no-assign-theme --no-interaction
+          php tests-kernel/console.php plugin:refresh
+          php tests-kernel/console.php plugin:install --activate Sw64SecurityGuard
+          php tests-kernel/console.php cache:clear
+      - name: Customer, guest, payment, document, logout, Twig and actual webhook transports
+        run: |
+          python3 tests-kernel/capture.py > .kernel-runtime/var/capture-server.log 2>&1 &
+          SW64_CAPTURE_PID=$!
+          trap 'kill "$SW64_CAPTURE_PID" 2>/dev/null || true' EXIT
+          php tests-kernel/smoke.php
+          cp .kernel-runtime/var/kernel-checks.json dist/kernel-checks.json
+      - name: Upload sanitized kernel check record
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kernel-core-6.4.16-php-8.3
+          path: dist/kernel-checks.json
+          if-no-files-found: ignore
+      - name: Remove disposable database
+        if: always()
+        run: docker rm --force sw64-guard-fixture-db || true

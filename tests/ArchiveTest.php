@@ -20,7 +20,7 @@ final class ArchiveTest extends TestCase
                 $archive = new ZipArchive();
                 self::assertTrue($archive->open($zip));
                 self::assertSame('Sw64SecurityGuard/', $archive->statIndex(0)['name']);
-                (new PluginExtractor(['plugin' => $fixture], $filesystem))->extract($archive, false, 'plugin');
+                (new \Sw64SecurityGuard\Extension\SafePluginExtractor(new PluginExtractor(['plugin' => $fixture], $filesystem), new \Sw64SecurityGuard\Security\XmlPackageInspector()))->extract($archive, false, 'plugin');
                 $archive->close();
                 self::assertFileExists($fixture . '/Sw64SecurityGuard/src/Sw64SecurityGuard.php');
                 self::assertFileDoesNotExist($fixture . '/Sw64SecurityGuard/obsolete-fixture.php');

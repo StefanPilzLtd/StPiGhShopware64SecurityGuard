@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-11",
+  "production": false,
+  "matrix": [
+    {
+      "core": "6.4.0.0",
+      "php": "7.4.33",
+      "tests": 159,
+      "assertions": 249,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    {
+      "core": "6.4.16.0",
+      "php": "7.4.33",
+      "tests": 159,
+      "assertions": 252,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "core": "6.4.20.2",
+      "php": "7.4.33",
+      "tests": 159,
+      "assertions": 252,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "core": "6.4.16.0",
+      "php": "8.3.25",
+      "tests": 159,
+      "assertions": 252,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

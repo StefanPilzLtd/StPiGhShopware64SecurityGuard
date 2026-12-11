@@ -64,6 +64,8 @@ final class TwigTest extends TestCase
         $container->register('loader', ArrayLoader::class)->setArguments([['test' => '{{ [1,2]|map(v => v+1)|join }}']]);
         $container->register('twig', Environment::class)->setArguments([new Reference('loader')])->setPublic(true);
         $container->register(SafeCallbackExtension::class, SafeCallbackExtension::class);
+        $container->register('Sw64SecurityGuard\\Twig\\TemplateObjectPolicy');
+        $container->register('Sw64SecurityGuard.twig_sandbox', 'Twig\\Extension\\SandboxExtension')->setArguments([new Reference('Sw64SecurityGuard\\Twig\\TemplateObjectPolicy'), true]);
         (new TwigCallbackPass())->process($container);
         $container->compile();
         $twig = $container->get('twig');

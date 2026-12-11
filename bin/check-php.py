@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
-files = sorted((root / 'src').rglob('*.php')) + sorted((root / 'tests').rglob('*.php'))
+files = [path for directory in ['src', 'tests', 'tests-kernel'] for path in sorted((root / directory).rglob('*.php'))]
 for path in files:
     result = subprocess.run(['php', '-l', str(path)], text=True, capture_output=True)
     if result.returncode:

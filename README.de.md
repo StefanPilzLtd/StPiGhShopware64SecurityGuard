@@ -2,7 +2,7 @@
 
 [English](README.md) · [Abdeckung und Grenzen](docs/coverage.md) · [Sicherheitsmeldungen](SECURITY.md)
 
-Eigenständiges, allgemeines Sicherheitsplugin unter MIT-Lizenz für Shopware 6.4. **Version 0.1.0 ist eine erste Community-Vorabversion.** Kein offizielles Shopware-Produkt.
+Eigenständiges, allgemeines Sicherheitsplugin unter MIT-Lizenz für Shopware 6.4. **Version 0.2.0 ist eine Community-Vorabversion.** Kein offizielles Shopware-Produkt.
 
 **Das Plugin schließt nicht alle Sicherheitslücken von Shopware 6.4.** Es ergänzt gezielte Schutzmaßnahmen an Standard-Endpunkten, am Aggregationsparser, bei DAL-Schreibvorgängen und in bestimmten Twig-Filtern. Es bereinigt keinen bereits kompromittierten Shop und ersetzt weder Core-, PHP- und Bibliotheksupdates noch den Wechsel auf eine gepflegte Shopware-Version. Es werden keine neu entdeckten Schwachstellen oder vollständig behobenen CVEs beansprucht.
 
@@ -21,10 +21,25 @@ Die [offizielle Dokumentation](https://developer.shopware.com/docs/guides/hostin
 
 Die [englische Abdeckungsmatrix](docs/coverage.md) beschreibt die Grenzen und verweist auf öffentliche Herstellerhinweise. Ein Standard-Endpunkt-Filter schützt keine beliebigen eigenen Controller, direkten SQL-Zugriffe oder bereits hochgeladenen Dateien.
 
+## Zusätzlicher Schutz in 0.2.0
+
+Die neun ergänzten Bereiche enthalten gezielte Korrekturen und bewusst eingeschränkte Funktionen. Die [Abdeckungsmatrix](docs/coverage.md) unterscheidet beides.
+
+- Exakte Gast-Bestellfilter statt unsicherer Teiltreffer oder verschachtelter Linkfilter.
+- Besitzer- und Verkaufskanalprüfung vor Zahlungen und Dokumentdownloads, auch im alten Storefront-Dokumentpfad. Nicht angemeldete Gäste brauchen den passenden Link, die E-Mail und die Rechnungs-Postleitzahl. Dokument- und Bestelllinks sind verschiedene Nachweise.
+- Beim Store-API-Logout wird die gespeicherte Kundenidentität vor der weiteren Tokenbehandlung entfernt.
+- Sichere Kompilierung des Feature-Tags und geprüfter Zugriff auf sensible Template-Objekte vor Shopwares Struct-Schnellzugriff.
+- Klonaktionen, schreibende Standard-Erweiterungsaktionen und **alle Systemkonfigurationsänderungen** nur für menschliche Volladministratoren. Integrationen und eingeschränkte Rollen dürfen diese Funktionen nicht mehr schreiben.
+- XML-/ZIP-Prüfung vor dem Entpacken hochgeladener Erweiterungen; problematische XML-Konstrukte, Pfadwechsel, mehrere Paketwurzeln und Symlinks werden abgelehnt.
+- **Webhook-Auslieferungen sind zunächst gesperrt**, einschließlich bestehender und wartender Aufträge. Erst geprüfte IDs in `approvedWebhookIds` erlauben die jeweilige aktuelle Ziel-/Ereigniskombination. Keine Weiterleitungen. Unterdrückte Auslieferungen erzeugen eine lokale markierte 204-Antwort und eine Warnung; alte Shopware-Protokolle können deshalb trotzdem „erfolgreich“ anzeigen. Das ist eine Freigabesperre, kein vollständiger ACL-Backport. Nichtstandardisierte App-Flow-Action-Payloads bleiben gesperrt.
+- Ein lokales Skript entfernt Admin-Anmeldetokens aus SDK-Nachrichten vor der Übertragung an andere Origins. Es läuft vor dem Admin-Code, mit passendem CSP-Hash und ohne externen Download oder Asset-Build.
+
+**Vor dem Upgrade beachten:** Webhooks, Benachrichtigungen und App-Automationen benötigen eine Prüfung/Freigabe. Alte Gast-Dokumentlinks ohne angemeldeten Kontext oder zusätzliche Nachweise können 403 liefern. Bestimmte Erweiterungs-XML-Dateien werden bewusst abgewiesen. Eigene Twig-Umgebungen und Templates, die den Context verändern, brauchen eine Integration. Bestehende Konten, Dateien und Zugangsschlüssel werden nicht automatisch bereinigt.
+
 ## Installation
 
 1. Backup erstellen und zunächst auf einer Staging-Kopie testen.
-2. `Sw64SecurityGuard-0.1.0.zip` und `SHA256SUMS` aus den [Releases](https://github.com/StefanPilzLtd/shopware64-security-guard/releases) laden; mit `sha256sum -c SHA256SUMS` prüfen.
+2. `Sw64SecurityGuard-0.2.0.zip` und `SHA256SUMS` aus den [Releases](https://github.com/StefanPilzLtd/shopware64-security-guard/releases) laden; mit `sha256sum -c SHA256SUMS` prüfen.
 3. Die Release-ZIP unter Administration → Erweiterungen → Meine Erweiterungen hochladen, installieren und aktivieren. Der PHP-/Webbenutzer braucht die normalen Shopware-Installationsrechte.
 4. Alternativ `Sw64SecurityGuard/` aus der ZIP nach `custom/plugins/` entpacken und im Shop-Verzeichnis ausführen:
 
@@ -32,6 +47,7 @@ Die [englische Abdeckungsmatrix](docs/coverage.md) beschreibt die Grenzen und ve
    php bin/console plugin:refresh
    php bin/console plugin:install --activate Sw64SecurityGuard
    php bin/console cache:clear
+   php bin/console messenger:stop-workers
    ```
 
 5. Konfiguration öffnen und Hosts, Checkout, Zahlung, Suche, Integrationen, Templates sowie Medienabläufe prüfen.
@@ -51,14 +67,17 @@ Alle Schlüssel beginnen mit `Sw64SecurityGuard.config.`. Die vollständige Tabe
 | `blockActiveUploads` | an | Aktive Endungen einschließlich SVG/XML sperren; vorhandene Dateien bleiben unverändert. |
 | `revokeChangedAdminSessions` | an | Refresh-/Recovery-Tokens betroffener Konten bei Änderungen von Passwort, E-Mail, Aktivstatus oder Adminrechten widerrufen. |
 | `logClientIp` | aus | Optional IP bei gesperrten Anfragen protokollieren; Aufbewahrung und Proxy-Konfiguration beachten. |
+| `approvedWebhookIds` | leer | Geprüfte Webhook-IDs (32 Hex-Zeichen), kommagetrennt. Leer unterdrückt sämtliche Standard-Webhook-Auslieferungen. |
 | `allowedHosts` | leer | Automatisch Hosts aus `APP_URL` und aktiven Verkaufskanälen; eigene Hostliste ersetzt diese Vorgabe. Ohne Protokoll/Port, keine Wildcards. |
 
 Fehlen alle vertrauenswürdigen Hosts, wird die Admin-Passwortwiederherstellung abgelehnt. Immer aktive Regeln lassen sich nicht einzeln abschalten. Die Plugin-Protokollierung enthält nur Grund und HTTP-Methode, optional die IP; keine Pfade, Anfrageinhalte oder Tokens.
 
 Zielbereich ist Shopware `>=6.4.0.0 <6.5.0.0` und PHP `>=7.4.3`, jeweils innerhalb der PHP-Unterstützung deiner konkreten Shopware-Version. Die [Testdokumentation](docs/validation.md) trennt lokale Prüfungen von Produktivbetrieb und externer Abnahme.
 
+Nach einem Upgrade müssen lang laufende Worker neu starten, damit auch wartende Aufträge den neuen Schutz verwenden. `messenger:stop-workers` fordert ein geordnetes Ende an; der Prozessmanager muss die Worker wieder starten.
+
 ## Mitarbeit und Lizenz
 
 Tests und Build-Anleitung stehen im [englischen README](README.md#development). Beiträge sind willkommen. Vertrauliche Sicherheitsmeldungen bitte über [SECURITY.md](SECURITY.md), keine Shop-Zugangsdaten oder Dumps in öffentliche Issues.
 
-[MIT-Lizenz](LICENSE), ohne Gewährleistung. Keine Zertifizierung oder unabhängige Sicherheitsabnahme.
+[MIT-Lizenz](LICENSE), [Hersteller-Lizenzhinweise](THIRD_PARTY_NOTICES.md), ohne Gewährleistung. Keine Zertifizierung oder unabhängige Sicherheitsabnahme.

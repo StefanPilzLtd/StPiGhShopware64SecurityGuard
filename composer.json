@@ -3,7 +3,7 @@
   "description": "Targeted, configurable security mitigations for legacy Shopware 6.4. Not a complete security backport or replacement for upgrades.",
   "type": "shopware-platform-plugin",
   "license": "MIT",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "homepage": "https://github.com/StefanPilzLtd/shopware64-security-guard",
   "support": {
     "issues": "https://github.com/StefanPilzLtd/shopware64-security-guard/issues",
@@ -44,6 +44,8 @@
       "phpunit -c phpunit.xml"
     ],
     "build": "python3 bin/build.py",
-    "lint": "python3 bin/check-php.py"
+    "lint": "python3 bin/check-php.py",
+    "test:js": "node tests-js/admin-bridge.test.cjs",
+    "test:browser": "node tests-js/browser-bridge.test.cjs"
   }
 }

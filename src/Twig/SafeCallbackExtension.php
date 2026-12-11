@@ -9,6 +9,11 @@ use Twig\TwigFilter;
 /** PHP function names, array callables and invokable objects are never accepted as callbacks. */
 final class SafeCallbackExtension extends AbstractExtension
 {
+    public function getTokenParsers(): array
+    {
+        return class_exists('Shopware\\Core\\Framework\\Adapter\\Twig\\TokenParser\\FeatureFlagCallTokenParser') ? [new SafeFeatureTokenParser()] : [];
+    }
+
     public function getFilters(): array
     {
         return [

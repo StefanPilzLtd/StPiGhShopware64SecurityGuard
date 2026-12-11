@@ -14,7 +14,34 @@ final class TwigCallbackPass implements CompilerPassInterface
         if (!$container->has('twig')) {
             throw new \LogicException('Sw64SecurityGuard requires the Shopware Twig environment.');
         }
+        $twig = $container->findDefinition('twig');
+        $class = $twig->getClass();
+        if (!in_array($class, ['Twig\\Environment', 'Shopware\\Core\\Framework\\Adapter\\Twig\\TwigEnvironment', 'Sw64SecurityGuard\\Twig\\GuardedTwigEnvironment'], true)) {
+            throw new \LogicException('Sw64SecurityGuard needs integration with the existing custom Twig environment.');
+        }
+        $twig->setClass('Sw64SecurityGuard\\Twig\\GuardedTwigEnvironment');
         // Runs after the framework Twig extension pass, so core callback filters cannot override ours.
         $container->findDefinition('twig')->addMethodCall('addExtension', [new Reference(SafeCallbackExtension::class)]);
+        $container->findDefinition('twig')->addMethodCall('addExtension', [new Reference('Sw64SecurityGuard.twig_sandbox')]);
+
+        $document = 'Shopware\\Core\\Checkout\\Document\\SalesChannel\\DocumentRoute';
+        if (!$container->hasDefinition($document)) {
+            $container->removeDefinition('Sw64SecurityGuard\\SalesChannel\\SafeDocumentRoute');
+        }
+        foreach (['Shopware\\Core\\Framework\\Webhook\\WebhookDispatcher', 'Shopware\\Core\\Framework\\Webhook\\Handler\\WebhookEventMessageHandler'] as $class) {
+            if (!$container->hasDefinition($class)) { continue; }
+            $definition = $container->getDefinition($class);
+            foreach ((new \ReflectionClass($class))->getConstructor()->getParameters() as $index => $parameter) {
+                if ((string) $parameter->getType() !== 'GuzzleHttp\\Client') { continue; }
+                $clientId = 'Sw64SecurityGuard.webhook_client.' . md5($class);
+                $client = new \Symfony\Component\DependencyInjection\Definition('Sw64SecurityGuard\\Webhook\\GuardedWebhookClient', [
+                    $definition->getArgument($index),
+                    new Reference('Sw64SecurityGuard\\Security\\WebhookTrust'),
+                    new Reference('logger'),
+                ]);
+                $container->setDefinition($clientId, $client);
+                $definition->replaceArgument($index, new Reference($clientId));
+            }
+        }
     }
 }

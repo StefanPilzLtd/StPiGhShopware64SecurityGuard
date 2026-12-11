@@ -63,6 +63,30 @@ final class RequestSubscriber implements EventSubscriberInterface
         $this->check($request, is_array($scopes) && in_array('store-api', $scopes, true));
 
         $path = Policy::path($request->getPathInfo());
+        if (!in_array($request->getMethod(), ['GET', 'HEAD', 'OPTIONS'], true)
+            && preg_match('~(?:^|/)api/(?:v[0-9]+/)?_action/system-config(?:/|$)~', $path)) {
+            // SystemConfigService deliberately switches to SystemSource internally, so check before the action.
+            $context = $request->attributes->get(PlatformRequest::ATTRIBUTE_CONTEXT_OBJECT);
+            $source = $context instanceof Context ? $context->getSource() : null;
+            if (!$source instanceof AdminApiSource || !$source->isAdmin() || $source->getUserId() === null || $source->getIntegrationId() !== null) {
+                $this->deny($request, 'config_requires_human_admin');
+            }
+        }
+        if (!in_array($request->getMethod(), ['GET', 'HEAD', 'OPTIONS'], true)
+            && preg_match('~(?:^|/)api/(?:v[0-9]+/)?_action/(?:plugin|app|app-system|extension)(?:/|$)~', $path)) {
+            $context = $request->attributes->get(PlatformRequest::ATTRIBUTE_CONTEXT_OBJECT);
+            $source = $context instanceof Context ? $context->getSource() : null;
+            if (!$source instanceof AdminApiSource || !$source->isAdmin() || $source->getUserId() === null || $source->getIntegrationId() !== null) {
+                $this->deny($request, 'extension_actions_require_human_admin');
+            }
+        }
+        if (preg_match('~(?:^|/)api/(?:v[0-9]+/)?_action/clone(?:/|$)~', $path)) {
+            $context = $request->attributes->get(PlatformRequest::ATTRIBUTE_CONTEXT_OBJECT);
+            $source = $context instanceof Context ? $context->getSource() : null;
+            if (!$source instanceof AdminApiSource || !$source->isAdmin() || $source->getUserId() === null || $source->getIntegrationId() !== null) {
+                $this->deny($request, 'clone_requires_human_admin');
+            }
+        }
         if (preg_match('~(?:^|/)api/(?:v[0-9]+/)?(?:(?:search|search-ids)/)?user[-_]recovery(?:/|$)~', $path)) {
             $this->deny($request, 'user_recovery_entity_not_public');
         }

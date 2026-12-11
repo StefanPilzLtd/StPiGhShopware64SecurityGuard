@@ -2,7 +2,7 @@
 
 [Deutsch](README.de.md) · [Coverage and limits](docs/coverage.md) · [Security reports](SECURITY.md)
 
-Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Initial community preview: **0.1.0**. Not affiliated with or endorsed by Shopware.
+Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Community preview: **0.2.0**. Not affiliated with or endorsed by Shopware.
 
 **This does not make Shopware 6.4 fully secure.** It does not backport all upstream fixes, repair compromised shops, patch PHP/dependencies, or replace an upgrade. No new vulnerability discovery or complete CVE remediation is claimed. Use a maintained Shopware/PHP stack as the long-term solution.
 
@@ -22,6 +22,21 @@ Shopware's [official security-plugin documentation](https://developer.shopware.c
 
 Read [the exact boundaries](docs/coverage.md) before relying on any of these measures. Custom controllers, direct SQL, custom importers and programmatically built DAL criteria can bypass protections at the standard request/parser boundaries.
 
+## Additional protections in 0.2.0
+
+The new release addresses nine additional advisory areas with a mixture of targeted fixes and deliberately restricted features. Read [coverage](docs/coverage.md) for what is and is not fixed.
+
+- Guest order searches require one exact top-level order-link filter, then the core's guest authentication. Non-equality/nested link filters are rejected.
+- Standard payment initiation and document downloads verify persisted live-order ownership and sales channel. A non-owner can access a guest order only with its correct link, email and billing postcode. Document links and order links are separate credentials. The legacy Storefront document path is checked too.
+- Store API logout clears the persisted customer identity before core token replacement/reuse, including the legacy retain-session configuration.
+- Feature-tag flag strings are quoted during compilation. Template access to sensitive Context methods, sources, containers, repositories and database connections is checked before Shopware's Struct fast path.
+- Clone actions, mutating standard extension actions and **all system configuration writes** require a human full administrator; ordinary integrations and restricted roles are denied. Internal system-context PHP remains trusted.
+- Uploaded extension packages pass a bounded XML/ZIP preflight before extraction. DTDs, XInclude/schema imports, processing instructions, traversal, multiple roots and symlinks are rejected. This is package-boundary protection, not replacement of every XML loader.
+- **Standard webhook deliveries are suppressed until approved IDs are configured**, including existing registrations and queued retries. Approval is checked at delivery and redirects are disabled. Suppression produces a local tagged 204 response and a warning; legacy delivery logs may therefore show success even though nothing was sent. This is an operator review gate, not a complete creator-ACL backport. Nonstandard App Flow Action payloads are suppressed as well.
+- A small local script runs first in Administration HTML and removes login credentials from legacy SDK JSON message envelopes before cross-origin transfer. Ordinary API JSON and the live login context stay intact. The response includes the script's exact CSP hash; no external asset build or download is required.
+
+**Upgrade impact:** review webhooks before expecting notifications, automation or app callbacks to run. Guest links without a matching authenticated context now need explicit proof; older document links may otherwise return 403. Some extension XML packages are intentionally incompatible. Custom Twig environments or code that mutates Context objects from templates need integration work. Existing files, keys, users and app permissions are not automatically cleaned up.
+
 ## Compatibility
 
 Targets Shopware `>=6.4.0.0 <6.5.0.0`, with PHP `>=7.4.3` subject to **your exact Shopware version's PHP requirements**. A successful plugin test on a newer PHP version is not a recommendation to run that PHP version with an unsupported core.
@@ -30,7 +45,7 @@ See [validation](docs/validation.md) for tested versions and what was actually c
 
 ## Install
 
-1. Back up files/database and test on staging. Obtain `Sw64SecurityGuard-0.1.0.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/shopware64-security-guard/releases). The release upload ZIP differs from GitHub's automatic source archive.
+1. Back up files/database and test on staging. Obtain `Sw64SecurityGuard-0.2.0.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/shopware64-security-guard/releases). The release upload ZIP differs from GitHub's automatic source archive.
 2. Verify the archive:
 
    ```sh
@@ -44,6 +59,7 @@ See [validation](docs/validation.md) for tested versions and what was actually c
    php bin/console plugin:refresh
    php bin/console plugin:install --activate Sw64SecurityGuard
    php bin/console cache:clear
+   php bin/console messenger:stop-workers
    ```
 
 5. Open the plugin configuration. Verify the recovery hosts and application workflows before exposing the deployment to traffic.
@@ -63,11 +79,14 @@ Values live under `Sw64SecurityGuard.config.*`. Missing values use these default
 | `blockActiveUploads` | `true` | Deny selected active extensions, including SVG/SVGZ/XML/HTML/PHP. Existing media are not scanned or removed. |
 | `revokeChangedAdminSessions` | `true` | Delete refresh/recovery tokens for an account whose security fields actually changed through the DAL; access tokens remain valid until expiry. |
 | `logClientIp` | `false` | Opt-in client IP in the plugin's blocked-request log; respect your retention/privacy policy and configure trusted proxies correctly. |
+| `approvedWebhookIds` | empty | Comma/space/semicolon-separated reviewed 32-hex webhook IDs. Empty suppresses every standard webhook delivery. Review the current destination and event before approval. |
 | `allowedHosts` | empty | Comma/space/semicolon-separated exact hosts without scheme or port. Explicit entries replace automatic `APP_URL`/active-channel hosts. No wildcards. Empty trusted set denies admin recovery. |
 
-Always-on rules (parser validation, privileged writes, credential read routes, password bounds, Twig callbacks, recovery hosts and `nosniff`) are intentionally not toggles. If they conflict with a workflow, evaluate the workflow and plugin on staging before deployment.
+Always-on rules (parser validation, order/payment/document access, logout, clone/config restrictions, XML preflight, webhook approval, Admin bridge, template object checks, privileged writes, credential read routes, password bounds, recovery hosts and `nosniff`) are intentionally not toggles. If they conflict with a workflow, evaluate the workflow and plugin on staging before deployment.
 
 Blocked-request logs contain a reason and HTTP method, plus an IP only if enabled. This plugin does not log request paths, query strings, cookies, headers or bodies. Other installed components may have separate logging policies.
+
+Restart supervised long-running workers after upgrading so queued jobs use the new guard. `messenger:stop-workers` requests a graceful stop; your process supervisor must start the workers again.
 
 ## Development
 
@@ -80,8 +99,10 @@ SW64_TEST_VENDOR_AUTOLOAD="$PWD/.test-runtime/vendor/autoload.php" .test-runtime
 
 The fixture installs an intentionally old core for isolated regression testing. It must not be used as a live shop or exposed to the Internet. On Composer versions that block vulnerable legacy dependencies, `COMPOSER_NO_SECURITY_BLOCKING=1` may be needed **only for this disposable fixture**. Never disable security checks for a production deployment to install this plugin. The test fixture pins selected Enqueue releases whose historical PHP constraints are too broad.
 
+Full disposable kernel/API tests are documented in [tests-kernel](tests-kernel/README.md). Browser and SDK-shaped message tests are in `tests-js/`; use `npm install --prefix .browser-runtime --no-save --ignore-scripts playwright@1.58.2` and `.browser-runtime/node_modules/.bin/playwright install chromium` for the optional local browser fixture.
+
 `bin/build.py` produces a deterministic upload ZIP and SHA-256 file under `dist/`, from an explicit source allowlist. It excludes dependencies, tests, local files and repository metadata. [Contributions](CONTRIBUTING.md) and regression tests are welcome.
 
 ## License
 
-[MIT](LICENSE). No warranty. Names and trademarks belong to their respective owners.
+[MIT](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md). No warranty. Names and trademarks belong to their respective owners.

@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class PrivilegeSubscriber implements EventSubscriberInterface
 {
-    private const PROTECTED = ['user', 'user_access_key', 'integration', 'integration_role', 'acl_role', 'acl_user_role', 'plugin', 'app', 'app_template', 'script', 'app_script_condition', 'app_cms_block', 'webhook'];
+    private const PROTECTED = ['system_config', 'user', 'user_access_key', 'integration', 'integration_role', 'acl_role', 'acl_user_role', 'plugin', 'app', 'app_template', 'script', 'app_script_condition', 'app_cms_block', 'webhook'];
     private const OWN_PROFILE = ['id', 'first_name', 'last_name', 'username', 'locale_id', 'email', 'avatar_id', 'password', 'last_updated_password_at', 'updated_at'];
     public static function getSubscribedEvents(): array
     {

@@ -25,6 +25,43 @@
             <argument type="service" id="Sw64SecurityGuard\Security\Settings"/>
             <tag name="kernel.event_subscriber"/>
         </service>
+        <service id="Sw64SecurityGuard\Security\OrderAccess">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument type="service" id="Shopware\Core\Framework\RateLimiter\RateLimiter" on-invalid="null"/>
+        </service>
+        <service id="Sw64SecurityGuard\SalesChannel\SafeOrderRoute" decorates="Shopware\Core\Checkout\Order\SalesChannel\OrderRoute" decoration-priority="-1000">
+            <argument type="service" id="Sw64SecurityGuard\SalesChannel\SafeOrderRoute.inner"/>
+        </service>
+        <service id="Sw64SecurityGuard\SalesChannel\SafePaymentRoute" decorates="Shopware\Core\Checkout\Payment\SalesChannel\HandlePaymentMethodRoute" decoration-priority="-1000">
+            <argument type="service" id="Sw64SecurityGuard\SalesChannel\SafePaymentRoute.inner"/>
+            <argument type="service" id="Sw64SecurityGuard\Security\OrderAccess"/>
+        </service>
+        <service id="Sw64SecurityGuard\SalesChannel\SafeLogoutRoute" decorates="Shopware\Core\Checkout\Customer\SalesChannel\LogoutRoute" decoration-priority="-1000">
+            <argument type="service" id="Sw64SecurityGuard\SalesChannel\SafeLogoutRoute.inner"/>
+            <argument type="service" id="Shopware\Core\System\SalesChannel\Context\SalesChannelContextPersister"/>
+        </service>
+        <service id="Sw64SecurityGuard\SalesChannel\SafeDocumentRoute" decorates="Shopware\Core\Checkout\Document\SalesChannel\DocumentRoute" decoration-priority="-1000" decoration-on-invalid="ignore">
+            <argument type="service" id="Sw64SecurityGuard\SalesChannel\SafeDocumentRoute.inner"/>
+            <argument type="service" id="Sw64SecurityGuard\Security\OrderAccess"/>
+        </service>
+        <service id="Sw64SecurityGuard\Security\XmlPackageInspector"/>
+        <service id="Sw64SecurityGuard\Extension\SafePluginExtractor" decorates="Shopware\Core\Framework\Plugin\PluginExtractor" decoration-priority="-1000">
+            <argument type="service" id="Sw64SecurityGuard\Extension\SafePluginExtractor.inner"/>
+            <argument type="service" id="Sw64SecurityGuard\Security\XmlPackageInspector"/>
+        </service>
+        <service id="Sw64SecurityGuard\Security\WebhookTrust">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+        </service>
+        <service id="Sw64SecurityGuard\Subscriber\LegacyDocumentSubscriber">
+            <argument type="service" id="Sw64SecurityGuard\Security\OrderAccess"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+        <service id="Sw64SecurityGuard\Subscriber\AdminBridgeSubscriber"><tag name="kernel.event_subscriber"/></service>
+        <service id="Sw64SecurityGuard\Twig\TemplateObjectPolicy"/>
+        <service id="Sw64SecurityGuard.twig_sandbox" class="Twig\Extension\SandboxExtension">
+            <argument type="service" id="Sw64SecurityGuard\Twig\TemplateObjectPolicy"/>
+            <argument>true</argument>
+        </service>
         <service id="Sw64SecurityGuard\Twig\SafeCallbackExtension"/>
     </services>
 </container>

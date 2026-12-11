@@ -218,4 +218,48 @@ final class RequestTest extends TestCase
         $this->expectException(BadRequestHttpException::class);
         $this->subscriber()->onController($event);
     }
+    public function testCloneRequiresHumanAdminEvenWithEntityCreatePermission(): void
+    {
+        $request = Request::create('/api/_action/clone/product/11111111111111111111111111111111', 'POST');
+        $source = new \Shopware\Core\Framework\Api\Context\AdminApiSource('22222222222222222222222222222222');
+        $source->setPermissions(['product:create']);
+        $request->attributes->set(\Shopware\Core\PlatformRequest::ATTRIBUTE_CONTEXT_OBJECT, new \Shopware\Core\Framework\Context($source));
+        $event = new ControllerEvent($this->createMock(HttpKernelInterface::class), static function (): void {}, $request, HttpKernelInterface::MASTER_REQUEST);
+        $this->expectException(AccessDeniedHttpException::class);
+        $this->subscriber()->onController($event);
+    }
+
+    public function testHumanAdminCanStillClone(): void
+    {
+        $request = Request::create('/api/_action/clone/product/11111111111111111111111111111111', 'POST');
+        $source = new \Shopware\Core\Framework\Api\Context\AdminApiSource('22222222222222222222222222222222');
+        $source->setIsAdmin(true);
+        $request->attributes->set(\Shopware\Core\PlatformRequest::ATTRIBUTE_CONTEXT_OBJECT, new \Shopware\Core\Framework\Context($source));
+        $event = new ControllerEvent($this->createMock(HttpKernelInterface::class), static function (): void {}, $request, HttpKernelInterface::MASTER_REQUEST);
+        $this->subscriber()->onController($event);
+        self::assertTrue(true);
+    }
+
+    public function testConfigurationActionCannotBypassTheGuardViaItsInternalSystemContext(): void
+    {
+        $request = Request::create('/api/_action/system-config', 'POST', ['Sw64SecurityGuard.config.approvedWebhookIds' => '11111111111111111111111111111111']);
+        $source = new \Shopware\Core\Framework\Api\Context\AdminApiSource('22222222222222222222222222222222');
+        $source->setPermissions(['system_config:update', 'system_config:create', 'system_config:delete']);
+        $request->attributes->set(\Shopware\Core\PlatformRequest::ATTRIBUTE_CONTEXT_OBJECT, new \Shopware\Core\Framework\Context($source));
+        $event = new ControllerEvent($this->createMock(HttpKernelInterface::class), static function (): void {}, $request, HttpKernelInterface::MASTER_REQUEST);
+        $this->expectException(AccessDeniedHttpException::class);
+        $this->subscriber()->onController($event);
+    }
+
+    public function testUnlockedExtensionActionsStillRequireHumanFullAdmin(): void
+    {
+        $request = Request::create('/api/_action/extension/upload', 'POST');
+        $source = new \Shopware\Core\Framework\Api\Context\AdminApiSource('22222222222222222222222222222222');
+        $source->setPermissions(['system.plugin_upload', 'system.plugin_install']);
+        $request->attributes->set(\Shopware\Core\PlatformRequest::ATTRIBUTE_CONTEXT_OBJECT, new \Shopware\Core\Framework\Context($source));
+        $event = new ControllerEvent($this->createMock(HttpKernelInterface::class), static function (): void {}, $request, HttpKernelInterface::MASTER_REQUEST);
+        $this->expectException(AccessDeniedHttpException::class);
+        $this->subscriber()->onController($event);
+    }
+
 }

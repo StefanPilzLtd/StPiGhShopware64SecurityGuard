@@ -7,12 +7,13 @@ from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument('version', choices=['6.4.0.0', '6.4.16.0', '6.4.20.2'])
 parser.add_argument('--directory', default='.test-runtime')
+parser.add_argument('--platform', action='store_true', help='Full platform for disposable kernel tests')
 args = parser.parse_args()
 root = Path(args.directory)
 root.mkdir(parents=True, exist_ok=True)
 # Legacy Enqueue releases have overly broad PHP constraints; pin their last tested PHP 7.4 set.
 requirements = {
-    'shopware/core': args.version,
+    ('shopware/platform' if args.platform else 'shopware/core'): args.version,
     'phpunit/phpunit': '^9.6',
     'enqueue/enqueue': '0.10.15',
     'enqueue/dbal': '0.10.15',

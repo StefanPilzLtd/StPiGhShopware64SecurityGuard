@@ -1,88 +1,148 @@
 {
   "core": "6.4.16.0",
   "php": "8.3.25",
-  "fixture": "isolated fresh installation; generic source candidate",
+  "fixture": "fresh isolated synthetic installation; offline invoice handler; no live payment provider",
   "checks": [
     {
-      "check": "Generic plugin active in fresh real kernel",
+      "check": "Plugin loaded from actual extracted upload package directory",
       "passed": true
     },
     {
-      "check": "Actual Shopware Twig uses the safe callback extension",
+      "check": "Two customers and guest, two real DAL orders with offline invoice payment seeded",
       "passed": true
     },
     {
-      "check": "Normal Twig arrow template renders in actual container",
+      "check": "Normal customer login works",
       "passed": true
     },
     {
-      "check": "Unsafe string callback rejected by actual Shopware Twig",
+      "check": "Authenticated owner can read their order",
       "passed": true
     },
     {
-      "check": "Normal Store API product request remains available",
+      "check": "Other authenticated customer cannot read foreign order",
       "passed": true
     },
     {
-      "check": "Client aggregation rejected on the real Store API endpoint",
+      "check": "Anonymous non-equality order filter rejected at real endpoint",
       "passed": true
     },
     {
-      "check": "Client associations rejected on the real Store API endpoint",
+      "check": "Exact guest link plus guest credentials still reads own guest order",
       "passed": true
     },
     {
-      "check": "Normal empty Store API cart remains available",
+      "check": "Foreign customer payment initiation rejected at real endpoint",
       "passed": true
     },
     {
-      "check": "Overlong password rejected before OAuth hashing",
+      "check": "Owner payment initiation still works with offline invoice handler",
       "passed": true
     },
     {
-      "check": "Unapproved recovery host rejected",
+      "check": "Verified guest payment initiation still works with offline invoice handler",
       "passed": true
     },
     {
-      "check": "Administration HTML remains available",
+      "check": "Foreign document download rejected despite known document link",
       "passed": true
     },
     {
-      "check": "Normal Administration password login remains available",
+      "check": "Actual persisted document ownership authorizes its owner",
       "passed": true
     },
     {
-      "check": "Plugin configuration schema is reachable with the default configuration",
+      "check": "Legacy Storefront document path rejects foreign owner before page loader",
       "passed": true
     },
     {
-      "check": "Human administrator can unlock extension changes through normal configuration API",
+      "check": "Old customer token authenticated before logout",
       "passed": true
     },
     {
-      "check": "Unlocked upload reaches the normal core upload validation",
+      "check": "Store API logout works with legacy retain-session configuration",
       "passed": true
     },
     {
-      "check": "Human administrator can restore the extension lock",
+      "check": "Old token cannot access customer data after actual Store API logout",
       "passed": true
     },
     {
-      "check": "Extension lock becomes effective again after configuration update",
+      "check": "Actual Administration HTML includes bridge guard before core scripts",
       "passed": true
     },
     {
-      "check": "Fixture login created refresh tokens",
+      "check": "Actual kernel uses checked Shopware Twig attribute access",
       "passed": true
     },
     {
-      "check": "Unchanged email preserves actual refresh tokens",
+      "check": "Actual Shopware Twig blocks context callback execution",
       "passed": true
     },
     {
-      "check": "Changed email revokes actual refresh tokens through DAL changeset",
+      "check": "Feature tag safely compiles hostile flag as literal in actual Shopware Twig",
+      "passed": true
+    },
+    {
+      "check": "Restricted editor fixture receives valid normal OAuth token",
+      "passed": true
+    },
+    {
+      "check": "Real product-create user cannot invoke clone action",
+      "passed": true
+    },
+    {
+      "check": "Real config-write user cannot bypass guard through action internal SystemSource",
+      "passed": true
+    },
+    {
+      "check": "Human full admin fixture receives normal OAuth token",
+      "passed": true
+    },
+    {
+      "check": "Human full admin can still clone ordinary product",
+      "passed": true
+    },
+    {
+      "check": "Human full admin can still manage security configuration",
+      "passed": true
+    },
+    {
+      "check": "Real synchronous webhook dispatcher uses guarded transport",
+      "passed": true
+    },
+    {
+      "check": "Real queue webhook handler uses guarded transport",
+      "passed": true
+    },
+    {
+      "check": "Existing unapproved webhook emits no HTTP request during actual DAL event",
+      "passed": true
+    },
+    {
+      "check": "Reviewed synchronous webhook reaches only owned local receiver",
+      "passed": true
+    },
+    {
+      "check": "Revocation stops next delivery without restarting cached dispatcher",
+      "passed": true
+    },
+    {
+      "check": "Actual queued webhook suppressed when approval missing or revoked",
+      "passed": true
+    },
+    {
+      "check": "Actual queued approved webhook reaches owned local receiver",
+      "passed": true
+    },
+    {
+      "check": "Actual queued webhook suppressed when approval missing or revoked",
+      "passed": true
+    },
+    {
+      "check": "Actual extension extraction service applies XML preflight",
       "passed": true
     }
   ],
-  "live_provider_or_production": false
+  "production": false
 }

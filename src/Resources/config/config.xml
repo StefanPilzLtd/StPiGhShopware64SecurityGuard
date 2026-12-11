@@ -46,6 +46,13 @@
       <defaultValue>false</defaultValue>
     </input-field>
     <input-field type="text">
+      <name>approvedWebhookIds</name>
+      <label>Reviewed webhook IDs (32 hex characters each)</label>
+      <label lang="de-DE">Geprüfte Webhook-IDs (je 32 Hex-Zeichen)</label>
+      <helpText>Empty blocks all standard webhook deliveries, including existing and queued ones. Approve only reviewed destinations and events. This is a restriction, not a complete ACL backport.</helpText>
+      <helpText lang="de-DE">Leer sperrt alle Standard-Webhook-Auslieferungen, auch bestehende und wartende. Nur geprüfte Ziele und Ereignisse freigeben. Einschränkung, kein vollständiger ACL-Backport.</helpText>
+    </input-field>
+    <input-field type="text">
       <name>allowedHosts</name>
       <label>Admin recovery hosts (comma-separated, without protocol/port)</label>
       <label lang="de-DE">Admin-Recovery-Hosts (kommagetrennt, ohne Protokoll/Port)</label>

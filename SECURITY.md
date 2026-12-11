@@ -1,6 +1,6 @@
 # Security policy
 
-Version 0.1.0 is a community preview for an obsolete Shopware branch. No response-time SLA, long-term support, full advisory coverage or independent audit is promised. See [coverage](docs/coverage.md).
+Version 0.2.0 is a community preview for an obsolete Shopware branch. No response-time SLA, long-term support, full advisory coverage or independent audit is promised. See [coverage](docs/coverage.md).
 
 ## Report privately
 
