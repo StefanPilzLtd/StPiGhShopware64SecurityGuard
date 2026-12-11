@@ -8,6 +8,10 @@
       "passed": true
     },
     {
+      "check": "Renamed plugin reads persisted legacy settings when the new value is absent",
+      "passed": true
+    },
+    {
       "check": "Two customers and guest, two real DAL orders with offline invoice payment seeded",
       "passed": true
     },
@@ -173,6 +177,14 @@
     },
     {
       "check": "Revocation stops next delivery without restarting cached dispatcher",
+      "passed": true
+    },
+    {
+      "check": "Renamed webhook transport preserves persisted legacy approval if the new row is absent",
+      "passed": true
+    },
+    {
+      "check": "Explicit new webhook revocation overrides legacy approval in actual transport",
       "passed": true
     },
     {

@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Sw64SecurityGuard\Cart;
+namespace STPiGh\Shopware64SecurityGuard\Cart;
 
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Cart\CartBehavior;

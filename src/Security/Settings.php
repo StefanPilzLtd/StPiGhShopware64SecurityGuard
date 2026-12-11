@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Sw64SecurityGuard\Security;
+namespace STPiGh\Shopware64SecurityGuard\Security;
 
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 
@@ -28,7 +28,7 @@ final class Settings
         if (!array_key_exists($key, self::DEFAULTS)) {
             throw new \InvalidArgumentException('Unknown security setting');
         }
-        $value = $this->config->get('Sw64SecurityGuard.config.' . $key);
+        $value = $this->value($key);
         if (is_bool($value)) {
             return $value;
         }
@@ -44,7 +44,7 @@ final class Settings
 
     public function approvedWebhookIds(): array
     {
-        $value = $this->config->get('Sw64SecurityGuard.config.approvedWebhookIds');
+        $value = $this->value('approvedWebhookIds');
         if (!is_string($value)) { return []; }
         $ids = preg_split('/[\s,;]+/', strtolower($value), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
@@ -55,8 +55,15 @@ final class Settings
 
     public function allowedHosts(): string
     {
-        $hosts = $this->config->get('Sw64SecurityGuard.config.allowedHosts');
+        $hosts = $this->value('allowedHosts');
 
         return is_string($hosts) ? trim($hosts) : '';
+    }
+
+    private function value(string $key)
+    {
+        $value = $this->config->get('STPiGhShopware64SecurityGuard.config.' . $key);
+
+        return $value !== null ? $value : $this->config->get('Sw64SecurityGuard.config.' . $key);
     }
 }

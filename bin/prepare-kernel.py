@@ -28,6 +28,6 @@ subprocess.run(['openssl', 'rsa', '-in', str(project / 'config/jwt/private.pem')
 for name in ['private.pem', 'public.pem']:
     (project / ('config/jwt/' + name)).chmod(0o600)
 version = json.loads((root / 'composer.json').read_text())['version']
-with zipfile.ZipFile(root / ('dist/Sw64SecurityGuard-' + version + '.zip')) as archive:
+with zipfile.ZipFile(root / ('dist/STPiGhShopware64SecurityGuard-' + version + '.zip')) as archive:
     archive.extractall(project / 'custom/plugins')
 print('Prepared isolated full-platform fixture:', project)

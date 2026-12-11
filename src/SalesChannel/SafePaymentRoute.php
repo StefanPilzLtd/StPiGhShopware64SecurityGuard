@@ -1,11 +1,11 @@
 <?php declare(strict_types=1);
 
-namespace Sw64SecurityGuard\SalesChannel;
+namespace STPiGh\Shopware64SecurityGuard\SalesChannel;
 
 use Shopware\Core\Checkout\Payment\SalesChannel\AbstractHandlePaymentMethodRoute;
 use Shopware\Core\Checkout\Payment\SalesChannel\HandlePaymentMethodRouteResponse;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
-use Sw64SecurityGuard\Security\OrderAccess;
+use STPiGh\Shopware64SecurityGuard\Security\OrderAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 

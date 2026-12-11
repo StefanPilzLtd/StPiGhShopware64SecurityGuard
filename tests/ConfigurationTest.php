@@ -23,14 +23,14 @@ final class ConfigurationTest extends TestCase
     {
         $metadata = json_decode(file_get_contents(dirname(__DIR__) . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('shopware-platform-plugin', $metadata['type']);
-        self::assertSame('Sw64SecurityGuard\\Sw64SecurityGuard', $metadata['extra']['shopware-plugin-class']);
+        self::assertSame('STPiGh\\Shopware64SecurityGuard\\STPiGhShopware64SecurityGuard', $metadata['extra']['shopware-plugin-class']);
         self::assertSame('MIT', $metadata['license']);
         self::assertTrue(class_exists($metadata['extra']['shopware-plugin-class']));
     }
     public function testDecoratedOrderEndpointKeepsRequiredEntityAnnotation(): void
     {
         $reader = new \Doctrine\Common\Annotations\AnnotationReader();
-        $method = new ReflectionMethod(\Sw64SecurityGuard\SalesChannel\SafeOrderRoute::class, 'load');
+        $method = new ReflectionMethod(\STPiGh\Shopware64SecurityGuard\SalesChannel\SafeOrderRoute::class, 'load');
         $annotation = $reader->getMethodAnnotation($method, \Shopware\Core\Framework\Routing\Annotation\Entity::class);
         self::assertNotNull($annotation);
     }

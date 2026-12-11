@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Sw64SecurityGuard\SalesChannel;
+namespace STPiGh\Shopware64SecurityGuard\SalesChannel;
 
 use Shopware\Core\Checkout\Order\SalesChannel\AbstractOrderRoute;
 use Shopware\Core\Framework\Routing\Annotation\Entity;

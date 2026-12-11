@@ -39,8 +39,8 @@ function adminHttp02(string $path, string $method, array $body, ?string $bearer 
     return $response;
 }
 try {
-    $installed = $project . '/custom/plugins/Sw64SecurityGuard';
-    ensure02(!is_link($installed) && realpath((new ReflectionClass(Sw64SecurityGuard\Sw64SecurityGuard::class))->getFileName()) === realpath($installed . '/src/Sw64SecurityGuard.php'), 'Plugin loaded from actual extracted upload package directory');
+    $installed = $project . '/custom/plugins/STPiGhShopware64SecurityGuard';
+    ensure02(!is_link($installed) && realpath((new ReflectionClass(STPiGh\Shopware64SecurityGuard\STPiGhShopware64SecurityGuard::class))->getFileName()) === realpath($installed . '/src/STPiGhShopware64SecurityGuard.php'), 'Plugin loaded from actual extracted upload package directory');
     $channel = $connection->fetchAssociative('SELECT LOWER(HEX(id)) AS id, access_key FROM sales_channel WHERE active = 1 ORDER BY created_at DESC LIMIT 1');
     $channelId = $channel['id']; $accessKey = $channel['access_key'];
     $country = $connection->fetchOne('SELECT LOWER(HEX(id)) FROM country WHERE active = 1 LIMIT 1');
@@ -52,7 +52,11 @@ try {
     $system = Context::createDefaultContext();
     $config = $kernel->getContainer()->get('Shopware\Core\System\SystemConfig\SystemConfigService');
     $config->set('core.loginRegistration.invalidateSessionOnLogOut', false);
-    $config->set('Sw64SecurityGuard.config.lockExtensionChanges', false);
+    $config->set('STPiGhShopware64SecurityGuard.config.lockExtensionChanges', false);
+    $config->set('Sw64SecurityGuard.config.allowedHosts', 'legacy.example.test');
+    $renamedSettings = new STPiGh\Shopware64SecurityGuard\Security\Settings($config);
+    ensure02($renamedSettings->allowedHosts() === 'legacy.example.test', 'Renamed plugin reads persisted legacy settings when the new value is absent');
+    $config->delete('Sw64SecurityGuard.config.allowedHosts');
     $password = 'SyntheticFixtureOnly_02';
     $customers = [];
     foreach (['owner', 'other', 'guest'] as $name) {
@@ -114,7 +118,7 @@ try {
     $kernel->getContainer()->get('document.repository')->create([['id' => $documentId, 'documentTypeId' => $documentType, 'fileType' => 'pdf', 'orderId' => $orders['owner']['id'], 'config' => ['displayInCustomerAccount' => true], 'sent' => true, 'static' => true, 'deepLinkCode' => $documentLink]], $system);
     $response = http02('/store-api/document/download/' . $documentId . '/' . $documentLink, 'GET', [], $otherToken);
     ensure02($response->getStatusCode() === 403, 'Foreign document download rejected despite known document link');
-    $access = new Sw64SecurityGuard\Security\OrderAccess($connection);
+    $access = new STPiGh\Shopware64SecurityGuard\Security\OrderAccess($connection);
     $factory = $kernel->getContainer()->get(SalesChannelContextFactory::class);
     $ownerContext = $factory->create('fixture-document-owner', $channelId, ['customerId' => $customers['owner']['id']]);
     $access->assertDocument($documentId, $documentLink, Request::create('/'), $ownerContext);
@@ -122,7 +126,7 @@ try {
     $request = Request::create('/account/order/document/' . $documentId . '/' . $documentLink);
     $request->attributes->add(['_route' => 'frontend.account.order.single.document', 'documentId' => $documentId, 'deepLinkCode' => $documentLink, Shopware\Core\PlatformRequest::ATTRIBUTE_SALES_CHANNEL_CONTEXT_OBJECT => $factory->create('fixture-document-other', $channelId, ['customerId' => $customers['other']['id']])]);
     $blocked = false;
-    try { (new Sw64SecurityGuard\Subscriber\LegacyDocumentSubscriber($access))->onController(new Symfony\Component\HttpKernel\Event\ControllerEvent($kernel, static function (): void {}, $request, Symfony\Component\HttpKernel\HttpKernelInterface::MASTER_REQUEST)); } catch (Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e) { $blocked = true; }
+    try { (new STPiGh\Shopware64SecurityGuard\Subscriber\LegacyDocumentSubscriber($access))->onController(new Symfony\Component\HttpKernel\Event\ControllerEvent($kernel, static function (): void {}, $request, Symfony\Component\HttpKernel\HttpKernelInterface::MASTER_REQUEST)); } catch (Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e) { $blocked = true; }
     ensure02($blocked, 'Legacy Storefront document path rejects foreign owner before page loader');
 
     $response = http02('/store-api/account/customer', 'GET', [], $ownerToken);
@@ -135,7 +139,7 @@ try {
     ensure02($response->getStatusCode() === 200 && strpos($response->getContent(), '__sw64BridgeGuard') !== false, 'Actual Administration HTML includes bridge guard before core scripts');
 
     $twig = $kernel->getContainer()->get('twig');
-    ensure02($twig instanceof Sw64SecurityGuard\Twig\GuardedTwigEnvironment, 'Actual kernel uses checked Shopware Twig attribute access');
+    ensure02($twig instanceof STPiGh\Shopware64SecurityGuard\Twig\GuardedTwigEnvironment, 'Actual kernel uses checked Shopware Twig attribute access');
     $blocked = false;
     try { $twig->createTemplate('{{ context.scope("system", "strtoupper") }}')->render(['context' => $system]); } catch (Twig\Sandbox\SecurityError $e) { $blocked = true; }
     ensure02($blocked, 'Actual Shopware Twig blocks context callback execution');
@@ -157,7 +161,7 @@ try {
     $response = adminHttp02('/api/_action/clone/product/' . Uuid::randomHex(), 'POST', [], $editorBearer);
     if ($response->getStatusCode() !== 403 || strpos($response->getContent(), 'SW64_SECURITY_GUARD_CLONE_REQUIRES_HUMAN_ADMIN') === false) { echo json_encode(['clone_status' => $response->getStatusCode(), 'errors' => json_decode($response->getContent(), true)['errors'] ?? []]) . PHP_EOL; }
     ensure02($response->getStatusCode() === 403 && strpos($response->getContent(), 'SW64_SECURITY_GUARD_CLONE_REQUIRES_HUMAN_ADMIN') !== false, 'Real product-create user cannot invoke clone action');
-    $response = adminHttp02('/api/_action/system-config', 'POST', ['Sw64SecurityGuard.config.approvedWebhookIds' => Uuid::randomHex()], $editorBearer);
+    $response = adminHttp02('/api/_action/system-config', 'POST', ['STPiGhShopware64SecurityGuard.config.approvedWebhookIds' => Uuid::randomHex()], $editorBearer);
     ensure02($response->getStatusCode() === 403 && strpos($response->getContent(), 'SW64_SECURITY_GUARD_CONFIG_REQUIRES_HUMAN_ADMIN') !== false, 'Real config-write user cannot bypass guard through action internal SystemSource');
     $connection->executeStatement("UPDATE `user` SET password = ? WHERE username = 'admin'", [password_hash($password, PASSWORD_BCRYPT)]);
     $adminLogin = adminHttp02('/api/oauth/token', 'POST', ['grant_type' => 'password', 'client_id' => 'administration', 'username' => 'admin', 'password' => $password]);
@@ -170,7 +174,7 @@ try {
     $kernel->getContainer()->get('product.repository')->create([['id' => $productId, 'name' => 'Synthetic clone fixture', 'productNumber' => $productId, 'stock' => 10, 'taxId' => $taxId, 'price' => [['currencyId' => Defaults::CURRENCY, 'net' => 10, 'gross' => 11.9, 'linked' => false]]]], $system);
     $response = adminHttp02('/api/_action/clone/product/' . $productId, 'POST', ['overwrites' => ['productNumber' => Uuid::randomHex()]], $adminBearer);
     ensure02($response->getStatusCode() === 200 && isset(json_decode($response->getContent(), true)['id']), 'Human full admin can still clone ordinary product');
-    $response = adminHttp02('/api/_action/system-config', 'POST', ['Sw64SecurityGuard.config.approvedWebhookIds' => ''], $adminBearer);
+    $response = adminHttp02('/api/_action/system-config', 'POST', ['STPiGhShopware64SecurityGuard.config.approvedWebhookIds' => ''], $adminBearer);
     ensure02($response->getStatusCode() === 204, 'Human full admin can still manage security configuration');
 
     $statePath = '/api/_action/state-machine/order/' . $orders['owner']['id'] . '/state';
@@ -197,7 +201,7 @@ try {
     ensure02($response->getStatusCode() === 204 && $status === 'notSet', 'Client direct newsletter request cannot bypass configured channel double opt in');
 
     $seoTwig = $kernel->getContainer()->get('sw64_test.seo_twig');
-    ensure02($seoTwig->hasExtension(Sw64SecurityGuard\Twig\SafeCallbackExtension::class) && $seoTwig->createTemplate('{{ [1,2]|map(v => v + 1)|join }}')->render([]) === '23', 'Actual factory created SEO Twig environment preserves safe arrow expressions');
+    ensure02($seoTwig->hasExtension(STPiGh\Shopware64SecurityGuard\Twig\SafeCallbackExtension::class) && $seoTwig->createTemplate('{{ [1,2]|map(v => v + 1)|join }}')->render([]) === '23', 'Actual factory created SEO Twig environment preserves safe arrow expressions');
     $blocked = false;
     try { $seoTwig->createTemplate('{{ ["synthetic"]|map("strtoupper")|join }}')->render([]); } catch (Twig\Error\RuntimeError $exception) { $blocked = true; }
     ensure02($blocked, 'Actual separate SEO Twig environment refuses PHP callback names');
@@ -205,7 +209,7 @@ try {
     $beforeLogs = (int) $connection->fetchOne("SELECT COUNT(*) FROM log_entry WHERE channel = 'business_events'");
     $sqlHandler = $kernel->getContainer()->get('sw64_test.sql_handler');
     $sqlHandler->handle(['message' => 'Synthetic sensitive event fixture', 'level' => 400, 'level_name' => 'ERROR', 'channel' => 'business_events', 'context' => ['fixture' => true], 'extra' => [], 'datetime' => new DateTimeImmutable()]);
-    ensure02($sqlHandler instanceof Sw64SecurityGuard\Logging\PrivateBusinessEventHandler && (int) $connection->fetchOne("SELECT COUNT(*) FROM log_entry WHERE channel = 'business_events'") === $beforeLogs, 'Actual SQL handler does not persist sensitive business event records');
+    ensure02($sqlHandler instanceof STPiGh\Shopware64SecurityGuard\Logging\PrivateBusinessEventHandler && (int) $connection->fetchOne("SELECT COUNT(*) FROM log_entry WHERE channel = 'business_events'") === $beforeLogs, 'Actual SQL handler does not persist sensitive business event records');
 
     $cart = new Shopware\Core\Checkout\Cart\Cart('synthetic', Uuid::randomHex());
     foreach (['split-a', 'split-b'] as $lineId) {
@@ -216,7 +220,7 @@ try {
         $cart->add($item);
     }
     $cartErrors = $kernel->getContainer()->get('sw64_test.cart_validator')->validate($cart, $salesContext);
-    $quantityErrors = array_values(array_filter($cartErrors, static function ($error): bool { return $error instanceof Sw64SecurityGuard\Cart\CombinedQuantityError; }));
+    $quantityErrors = array_values(array_filter($cartErrors, static function ($error): bool { return $error instanceof STPiGh\Shopware64SecurityGuard\Cart\CombinedQuantityError; }));
     ensure02(count($quantityErrors) === 1 && $quantityErrors[0]->blockOrder(), 'Installed cart validator blocks combined quantity across distinct references to the same product');
 
     $searchResponse = http02('/store-api/search', 'POST', ['search' => str_repeat('ä', 301)]);
@@ -231,27 +235,36 @@ try {
     $received = static function () use ($capture): int { clearstatcache(true, $capture); return is_file($capture) ? count(file($capture, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)) : 0; };
     $dispatcher = $kernel->getContainer()->get('sw64_test.webhook_dispatcher');
     $clientProperty = new ReflectionProperty($dispatcher, 'guzzle'); $clientProperty->setAccessible(true);
-    ensure02($clientProperty->getValue($dispatcher) instanceof Sw64SecurityGuard\Webhook\GuardedWebhookClient, 'Real synchronous webhook dispatcher uses guarded transport');
+    ensure02($clientProperty->getValue($dispatcher) instanceof STPiGh\Shopware64SecurityGuard\Webhook\GuardedWebhookClient, 'Real synchronous webhook dispatcher uses guarded transport');
     $workerProperty = new ReflectionProperty($dispatcher, 'isAdminWorkerEnabled'); $workerProperty->setAccessible(true); $workerProperty->setValue($dispatcher, true);
     $handler = $kernel->getContainer()->get('sw64_test.webhook_handler');
     $clientProperty = new ReflectionProperty($handler, 'client'); $clientProperty->setAccessible(true);
-    ensure02($clientProperty->getValue($handler) instanceof Sw64SecurityGuard\Webhook\GuardedWebhookClient, 'Real queue webhook handler uses guarded transport');
+    ensure02($clientProperty->getValue($handler) instanceof STPiGh\Shopware64SecurityGuard\Webhook\GuardedWebhookClient, 'Real queue webhook handler uses guarded transport');
     $hookId = Uuid::randomHex();
     $kernel->getContainer()->get('webhook.repository')->create([['id' => $hookId, 'name' => 'Synthetic reviewed fixture', 'url' => $receiver, 'eventName' => 'customer.written', 'active' => true]], $system);
     $dispatcher->clearInternalWebhookCache();
     try {
-        $config->set('Sw64SecurityGuard.config.approvedWebhookIds', '');
+        $config->set('STPiGhShopware64SecurityGuard.config.approvedWebhookIds', '');
         $before = $received();
         $kernel->getContainer()->get('customer.repository')->update([['id' => $customers['owner']['id'], 'firstName' => 'Unapproved fixture']], $system);
         ensure02($received() === $before, 'Existing unapproved webhook emits no HTTP request during actual DAL event');
-        $config->set('Sw64SecurityGuard.config.approvedWebhookIds', $hookId);
+        $config->set('STPiGhShopware64SecurityGuard.config.approvedWebhookIds', $hookId);
         $kernel->getContainer()->get('customer.repository')->update([['id' => $customers['owner']['id'], 'firstName' => 'Approved fixture']], $system);
         ensure02($received() === $before + 1, 'Reviewed synchronous webhook reaches only owned local receiver');
-        $config->set('Sw64SecurityGuard.config.approvedWebhookIds', '');
+        $config->set('STPiGhShopware64SecurityGuard.config.approvedWebhookIds', '');
         $kernel->getContainer()->get('customer.repository')->update([['id' => $customers['owner']['id'], 'firstName' => 'Revoked fixture']], $system);
         ensure02($received() === $before + 1, 'Revocation stops next delivery without restarting cached dispatcher');
+        $config->set('Sw64SecurityGuard.config.approvedWebhookIds', $hookId);
+        $config->delete('STPiGhShopware64SecurityGuard.config.approvedWebhookIds');
+        $legacyBefore = $received();
+        $kernel->getContainer()->get('customer.repository')->update([['id' => $customers['owner']['id'], 'firstName' => 'Legacy approved fixture']], $system);
+        ensure02($received() === $legacyBefore + 1, 'Renamed webhook transport preserves persisted legacy approval if the new row is absent');
+        $config->set('STPiGhShopware64SecurityGuard.config.approvedWebhookIds', '');
+        $kernel->getContainer()->get('customer.repository')->update([['id' => $customers['owner']['id'], 'firstName' => 'New explicit revocation fixture']], $system);
+        ensure02($received() === $legacyBefore + 1, 'Explicit new webhook revocation overrides legacy approval in actual transport');
+        $config->delete('Sw64SecurityGuard.config.approvedWebhookIds');
         foreach ([false, true, false] as $approved) {
-            $config->set('Sw64SecurityGuard.config.approvedWebhookIds', $approved ? $hookId : '');
+            $config->set('STPiGhShopware64SecurityGuard.config.approvedWebhookIds', $approved ? $hookId : '');
             $eventId = Uuid::randomHex();
             $message = new Shopware\Core\Framework\Webhook\Message\WebhookEventMessage($eventId, ['source' => ['eventId' => $eventId, 'url' => 'https://shop.example.test'], 'data' => ['event' => 'customer.written', 'payload' => ['fixture' => true]]], null, $hookId, '6.4.16.0', $receiver);
             $kernel->getContainer()->get('webhook_event_log.repository')->create([['id' => $eventId, 'webhookName' => 'Synthetic fixture', 'eventName' => 'customer.written', 'deliveryStatus' => 'queued', 'url' => $receiver, 'serializedWebhookMessage' => serialize($message)]], $system);
@@ -259,12 +272,12 @@ try {
             ensure02($received() === $count + ($approved ? 1 : 0), $approved ? 'Actual queued approved webhook reaches owned local receiver' : 'Actual queued webhook suppressed when approval missing or revoked');
         }
     } finally {
-        $config->set('Sw64SecurityGuard.config.approvedWebhookIds', '');
+        $config->set('STPiGhShopware64SecurityGuard.config.approvedWebhookIds', '');
         $kernel->getContainer()->get('webhook.repository')->delete([['id' => $hookId]], $system);
         $dispatcher->clearInternalWebhookCache();
     }
     $extractor = $kernel->getContainer()->get('sw64_test.plugin_extractor');
-    ensure02($extractor instanceof Sw64SecurityGuard\Extension\SafePluginExtractor, 'Actual extension extraction service applies XML preflight');
+    ensure02($extractor instanceof STPiGh\Shopware64SecurityGuard\Extension\SafePluginExtractor, 'Actual extension extraction service applies XML preflight');
 
     $record = ['core' => '6.4.16.0', 'php' => PHP_VERSION, 'fixture' => 'fresh isolated synthetic installation; offline invoice handler; no live payment provider', 'checks' => $checks, 'production' => false];
     file_put_contents($project . '/var/kernel-checks.json', json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL);

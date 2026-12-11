@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use Sw64SecurityGuard\DependencyInjection\Compiler\TwigCallbackPass;
-use Sw64SecurityGuard\Twig\SafeCallbackExtension;
+use STPiGh\Shopware64SecurityGuard\DependencyInjection\Compiler\TwigCallbackPass;
+use STPiGh\Shopware64SecurityGuard\Twig\SafeCallbackExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 use Twig\Environment;
@@ -64,8 +64,8 @@ final class TwigTest extends TestCase
         $container->register('loader', ArrayLoader::class)->setArguments([['test' => '{{ [1,2]|map(v => v+1)|join }}']]);
         $container->register('twig', Environment::class)->setArguments([new Reference('loader')])->setPublic(true);
         $container->register(SafeCallbackExtension::class, SafeCallbackExtension::class);
-        $container->register('Sw64SecurityGuard\\Twig\\TemplateObjectPolicy');
-        $container->register('Sw64SecurityGuard.twig_sandbox', 'Twig\\Extension\\SandboxExtension')->setArguments([new Reference('Sw64SecurityGuard\\Twig\\TemplateObjectPolicy'), true]);
+        $container->register('STPiGh\\Shopware64SecurityGuard\\Twig\\TemplateObjectPolicy');
+        $container->register('STPiGhShopware64SecurityGuard.twig_sandbox', 'Twig\\Extension\\SandboxExtension')->setArguments([new Reference('STPiGh\\Shopware64SecurityGuard\\Twig\\TemplateObjectPolicy'), true]);
         (new TwigCallbackPass())->process($container);
         $container->compile();
         $twig = $container->get('twig');

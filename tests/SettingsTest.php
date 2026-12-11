@@ -4,9 +4,9 @@ use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
-use Sw64SecurityGuard\Security\Settings;
-use Sw64SecurityGuard\Security\AllowedHostResolver;
-use Sw64SecurityGuard\Subscriber\RequestSubscriber;
+use STPiGh\Shopware64SecurityGuard\Security\Settings;
+use STPiGh\Shopware64SecurityGuard\Security\AllowedHostResolver;
+use STPiGh\Shopware64SecurityGuard\Subscriber\RequestSubscriber;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
@@ -18,7 +18,7 @@ final class SettingsTest extends TestCase
     {
         $config = $this->createMock(SystemConfigService::class);
         $config->method('get')->willReturnCallback(static function (string $key) use ($values) {
-            return $values[substr($key, strlen('Sw64SecurityGuard.config.'))] ?? null;
+            return $values[substr($key, strlen('STPiGhShopware64SecurityGuard.config.'))] ?? null;
         });
 
         return new Settings($config);

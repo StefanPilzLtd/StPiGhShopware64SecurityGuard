@@ -2,7 +2,7 @@
 
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Framework\Plugin\Exception\PluginExtractionException;
-use Sw64SecurityGuard\Security\XmlPackageInspector;
+use STPiGh\Shopware64SecurityGuard\Security\XmlPackageInspector;
 
 final class XmlSecurityTest extends TestCase
 {
@@ -55,7 +55,7 @@ final class XmlSecurityTest extends TestCase
         $archive->close();
         $archive->open($directory . '/fixture.zip');
         try {
-            $extractor = new \Sw64SecurityGuard\Extension\SafePluginExtractor(new \Shopware\Core\Framework\Plugin\PluginExtractor(['plugin' => $directory . '/plugins'], $filesystem), new XmlPackageInspector());
+            $extractor = new \STPiGh\Shopware64SecurityGuard\Extension\SafePluginExtractor(new \Shopware\Core\Framework\Plugin\PluginExtractor(['plugin' => $directory . '/plugins'], $filesystem), new XmlPackageInspector());
             try { $extractor->extract($archive, false, 'plugin'); self::fail('Unsafe package was extracted'); }
             catch (PluginExtractionException $e) { self::assertSame('existing installation', file_get_contents($directory . '/plugins/FixturePlugin/keep.txt')); }
         } finally { $archive->close(); $filesystem->remove($directory); }

@@ -1,8 +1,8 @@
-# Shopware 6.4 Security Guard
+# STPiGh Shopware 6.4 Security Guard
 
 [English](README.md) · [Abdeckung und Grenzen](docs/coverage.md) · [Sicherheitsmeldungen](SECURITY.md)
 
-Eigenständiges, allgemeines Sicherheitsplugin unter MIT-Lizenz für Shopware 6.4. **Version 0.3.0 ist eine Community-Vorabversion.** Kein offizielles Shopware-Produkt.
+Eigenständiges, allgemeines Sicherheitsplugin unter MIT-Lizenz für Shopware 6.4. **Version 0.4.0 ist eine Community-Vorabversion.** Kein offizielles Shopware-Produkt.
 
 **Das Plugin schließt nicht alle Sicherheitslücken von Shopware 6.4.** Es ergänzt gezielte Schutzmaßnahmen an Standard-Endpunkten, am Aggregationsparser, bei DAL-Schreibvorgängen und in bestimmten Twig-Filtern. Es bereinigt keinen bereits kompromittierten Shop und ersetzt weder Core-, PHP- und Bibliotheksupdates noch den Wechsel auf eine gepflegte Shopware-Version. Es werden keine neu entdeckten Schwachstellen oder vollständig behobenen CVEs beansprucht.
 
@@ -21,7 +21,7 @@ Die [offizielle Dokumentation](https://developer.shopware.com/docs/guides/hostin
 
 Die [englische Abdeckungsmatrix](docs/coverage.md) beschreibt die Grenzen und verweist auf öffentliche Herstellerhinweise. Ein Standard-Endpunkt-Filter schützt keine beliebigen eigenen Controller, direkten SQL-Zugriffe oder bereits hochgeladenen Dateien.
 
-## Zusätzlicher Schutz in 0.3.0
+## Zusätzlicher Schutz in 0.4.0
 
 Die neun ergänzten Bereiche enthalten gezielte Korrekturen und bewusst eingeschränkte Funktionen. Die [Abdeckungsmatrix](docs/coverage.md) unterscheidet beides.
 
@@ -36,16 +36,20 @@ Die neun ergänzten Bereiche enthalten gezielte Korrekturen und bewusst eingesch
 
 **Vor dem Upgrade beachten:** Webhooks, Benachrichtigungen und App-Automationen benötigen eine Prüfung/Freigabe. Alte Gast-Dokumentlinks ohne angemeldeten Kontext oder zusätzliche Nachweise können 403 liefern. Bestimmte Erweiterungs-XML-Dateien werden bewusst abgewiesen. Eigene Twig-Umgebungen und Templates, die den Context verändern, brauchen eine Integration. Bestehende Konten, Dateien und Zugangsschlüssel werden nicht automatisch bereinigt.
 
+## Bestehende Sw64SecurityGuard-Installationen
+
+Ab 0.4.0 ändert sich die technische Plugin-Identität. Vor dem Wechsel die [Umstellungsanleitung](docs/renaming.md) lesen. Alte Einstellungen werden bei fehlendem neuem Wert weiterhin gelesen. Beide Identitäten dürfen nicht gleichzeitig aktiv sein. Die Umstellung im Wartungsmodus durchführen.
+
 ## Installation
 
 1. Backup erstellen und zunächst auf einer Staging-Kopie testen.
-2. `Sw64SecurityGuard-0.3.0.zip` und `SHA256SUMS` aus den [Releases](https://github.com/StefanPilzLtd/shopware64-security-guard/releases) laden; mit `sha256sum -c SHA256SUMS` prüfen.
+2. `STPiGhShopware64SecurityGuard-0.4.0.zip` und `SHA256SUMS` aus den [Releases](https://github.com/StefanPilzLtd/STPiGhShopware64SecurityGuard/releases) laden; mit `sha256sum -c SHA256SUMS` prüfen.
 3. Die Release-ZIP unter Administration → Erweiterungen → Meine Erweiterungen hochladen, installieren und aktivieren. Der PHP-/Webbenutzer braucht die normalen Shopware-Installationsrechte.
-4. Alternativ `Sw64SecurityGuard/` aus der ZIP nach `custom/plugins/` entpacken und im Shop-Verzeichnis ausführen:
+4. Alternativ `STPiGhShopware64SecurityGuard/` aus der ZIP nach `custom/plugins/` entpacken und im Shop-Verzeichnis ausführen:
 
    ```sh
    php bin/console plugin:refresh
-   php bin/console plugin:install --activate Sw64SecurityGuard
+   php bin/console plugin:install --activate STPiGhShopware64SecurityGuard
    php bin/console cache:clear
    php bin/console messenger:stop-workers
    ```
@@ -56,7 +60,7 @@ Es gibt keine kontobezogenen Aktivierungsaktionen, Migrationen, Telemetrie oder 
 
 ## Konfiguration
 
-Alle Schlüssel beginnen mit `Sw64SecurityGuard.config.`. Die vollständige Tabelle steht in der [englischen Anleitung](README.md#configuration).
+Alle Schlüssel beginnen mit `STPiGhShopware64SecurityGuard.config.`. Die vollständige Tabelle steht in der [englischen Anleitung](README.md#configuration).
 
 | Einstellung | Vorgabe | Auswirkung |
 | --- | --- | --- |
@@ -84,6 +88,6 @@ Tests und Build-Anleitung stehen im [englischen README](README.md#development). 
 
 ## Ergänzungen aus dem Vergleich mit dem offiziellen Plugin
 
-0.3.0 übernimmt gezielt Prüfungen aus dem als MIT lizenzierten SwagPlatformSecurity 1.0.39: Statusaktionen benötigen das passende Entity-Lese-/Schreibrecht, Produktsuchen werden auf 300 Unicode-Zeichen begrenzt (Array-Eingaben abgelehnt), unbekannte Kunden erhalten beim Passwort-Zurücksetzen eine generische Erfolgsmeldung, Newsletter-Anmeldungen beachten die Double-Opt-in-Einstellung des Verkaufskanals, und Mengen desselben Produkts werden über unterschiedliche/verschachtelte Warenkorbpositionen addiert. PHP-Callback-Namen werden auch in der separaten SEO-Twig-Umgebung abgewiesen. Der Standard-SQL-Loghandler speichert keine Business-Event-Daten mehr; andere Logziele und vorhandene Einträge bleiben separat zu prüfen.
+0.4.0 übernimmt gezielt Prüfungen aus dem als MIT lizenzierten SwagPlatformSecurity 1.0.39: Statusaktionen benötigen das passende Entity-Lese-/Schreibrecht, Produktsuchen werden auf 300 Unicode-Zeichen begrenzt (Array-Eingaben abgelehnt), unbekannte Kunden erhalten beim Passwort-Zurücksetzen eine generische Erfolgsmeldung, Newsletter-Anmeldungen beachten die Double-Opt-in-Einstellung des Verkaufskanals, und Mengen desselben Produkts werden über unterschiedliche/verschachtelte Warenkorbpositionen addiert. PHP-Callback-Namen werden auch in der separaten SEO-Twig-Umgebung abgewiesen. Der Standard-SQL-Loghandler speichert keine Business-Event-Daten mehr; andere Logziele und vorhandene Einträge bleiben separat zu prüfen.
 
 Der [vollständige Vergleich](docs/official-plugin-comparison.md) benennt übernommene Prüfungen, bereits vorhandene Schutzmaßnahmen und verbleibende Lücken. Das offizielle Plugin wird nicht vollständig ersetzt. Es werden weder Core-Dateien noch `.htaccess`-Dateien überschrieben.

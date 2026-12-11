@@ -10,9 +10,9 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
-use Sw64SecurityGuard\Security\Settings;
-use Sw64SecurityGuard\Security\WebhookTrust;
-use Sw64SecurityGuard\Webhook\GuardedWebhookClient;
+use STPiGh\Shopware64SecurityGuard\Security\Settings;
+use STPiGh\Shopware64SecurityGuard\Security\WebhookTrust;
+use STPiGh\Shopware64SecurityGuard\Webhook\GuardedWebhookClient;
 
 final class WebhookSecurityTest extends TestCase
 {

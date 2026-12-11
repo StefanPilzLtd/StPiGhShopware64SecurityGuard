@@ -1,0 +1,36 @@
+# Technical identity from 0.4.0
+
+The public plugin follows the requested `STPiGh` prefix:
+
+| Identifier | Value |
+| --- | --- |
+| Technical name / ZIP root | `STPiGhShopware64SecurityGuard` |
+| PHP namespace | `STPiGh\Shopware64SecurityGuard` |
+| Entry class | `STPiGh\Shopware64SecurityGuard\STPiGhShopware64SecurityGuard` |
+| Composer package | `stpi/stpigh-shopware64-security-guard` |
+| Current config prefix | `STPiGhShopware64SecurityGuard.config.` |
+| Repository | `StefanPilzLtd/STPiGhShopware64SecurityGuard` |
+
+## Existing installations of 0.1–0.3
+
+This is a new Shopware plugin identity, so uploading the renamed ZIP does not update the old `Sw64SecurityGuard` entry in place. Test the handover on staging and put the shop in maintenance before changing the active plugin. Do not activate both identities together: container compilation rejects that combination with a migration instruction.
+
+1. Back up files/database and existing configuration. Upload/extract the new ZIP so both directories exist, then install the new identity **without activating it**.
+2. In maintenance, deactivate the old identity and activate the new one. Use the normal deployment user:
+
+```sh
+php bin/console plugin:refresh
+php bin/console plugin:install STPiGhShopware64SecurityGuard
+php bin/console plugin:deactivate Sw64SecurityGuard
+php bin/console plugin:activate STPiGhShopware64SecurityGuard
+php bin/console cache:clear
+php bin/console messenger:stop-workers
+```
+
+3. Restart supervised message workers, verify checkout, Administration and reviewed webhook delivery, then leave maintenance. Keep the old plugin installed/inactive for a possible rollback until verification is complete. Do not uninstall it with data deletion while relying on its old configuration.
+
+The new plugin reads `Sw64SecurityGuard.config.*` only when the corresponding new setting is absent. New values take precedence, including `false` and empty strings. Standard webhook transports use the old global approved-ID value only if the new configuration row is absent; an explicit empty, null, malformed or false new value suppresses delivery. No accounts, tokens or configuration rows are migrated or deleted automatically.
+
+Save reviewed settings under the new name when convenient; old values remain a read-only fallback. Existing internal diagnostic codes and the browser guard marker remain stable. Prior release archives/tags retain their original identities and checksums.
+
+If activation fails, keep maintenance enabled, deactivate the new identity if necessary, reactivate `Sw64SecurityGuard`, clear cache and restart workers. Never run both active versions as a workaround.

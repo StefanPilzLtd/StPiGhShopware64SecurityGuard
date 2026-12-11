@@ -6,7 +6,7 @@ use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextPersister;
 use Shopware\Core\System\SalesChannel\ContextTokenResponse;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
-use Sw64SecurityGuard\SalesChannel\SafeLogoutRoute;
+use STPiGh\Shopware64SecurityGuard\SalesChannel\SafeLogoutRoute;
 
 final class LogoutSecurityTest extends TestCase
 {

@@ -13,8 +13,8 @@ use Shopware\Core\Framework\DataAbstractionLayer\Write\WriteContext;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Shopware\Core\System\User\UserDefinition;
-use Sw64SecurityGuard\Security\Settings;
-use Sw64SecurityGuard\Subscriber\SessionRevocationSubscriber;
+use STPiGh\Shopware64SecurityGuard\Security\Settings;
+use STPiGh\Shopware64SecurityGuard\Subscriber\SessionRevocationSubscriber;
 
 final class SessionRevocationTest extends TestCase
 {

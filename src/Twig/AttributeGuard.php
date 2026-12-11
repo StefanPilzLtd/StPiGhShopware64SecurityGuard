@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Sw64SecurityGuard\Twig;
+namespace STPiGh\Shopware64SecurityGuard\Twig;
 
 use Shopware\Core\Framework\Struct\Struct;
 use Twig\Environment;

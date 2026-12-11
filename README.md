@@ -1,8 +1,8 @@
-# Shopware 6.4 Security Guard
+# STPiGh Shopware 6.4 Security Guard
 
 [Deutsch](README.de.md) · [Coverage and limits](docs/coverage.md) · [Security reports](SECURITY.md)
 
-Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Community preview: **0.3.0**. Not affiliated with or endorsed by Shopware.
+Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Community preview: **0.4.0**. Not affiliated with or endorsed by Shopware.
 
 **This does not make Shopware 6.4 fully secure.** It does not backport all upstream fixes, repair compromised shops, patch PHP/dependencies, or replace an upgrade. No new vulnerability discovery or complete CVE remediation is claimed. Use a maintained Shopware/PHP stack as the long-term solution.
 
@@ -22,7 +22,7 @@ Shopware's [official security-plugin documentation](https://developer.shopware.c
 
 Read [the exact boundaries](docs/coverage.md) before relying on any of these measures. Custom controllers, direct SQL, custom importers and programmatically built DAL criteria can bypass protections at the standard request/parser boundaries.
 
-## Additional protections in 0.3.0
+## Additional protections in 0.4.0
 
 The new release addresses nine additional advisory areas with a mixture of targeted fixes and deliberately restricted features. Read [coverage](docs/coverage.md) for what is and is not fixed.
 
@@ -43,9 +43,13 @@ Targets Shopware `>=6.4.0.0 <6.5.0.0`, with PHP `>=7.4.3` subject to **your exac
 
 See [validation](docs/validation.md) for tested versions and what was actually checked. This preview has no certification, independent audit or production compatibility guarantee. Test checkout, payment, search, integrations, templates and media workflows on a staging copy first.
 
+## Existing Sw64SecurityGuard installations
+
+0.4.0 changes the technical identity. Read the [handover instructions](docs/renaming.md) before uploading/activating it. Old settings are read as a fallback; do not activate both identities. Perform the handover in maintenance.
+
 ## Install
 
-1. Back up files/database and test on staging. Obtain `Sw64SecurityGuard-0.3.0.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/shopware64-security-guard/releases). The release upload ZIP differs from GitHub's automatic source archive.
+1. Back up files/database and test on staging. Obtain `STPiGhShopware64SecurityGuard-0.4.0.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/STPiGhShopware64SecurityGuard/releases). The release upload ZIP differs from GitHub's automatic source archive.
 2. Verify the archive:
 
    ```sh
@@ -53,11 +57,11 @@ See [validation](docs/validation.md) for tested versions and what was actually c
    ```
 
 3. Upload the ZIP through Administration → Extensions → My extensions, then install and activate. The web/PHP user needs the normal Shopware installation permissions.
-4. Alternatively extract its `Sw64SecurityGuard/` directory into `custom/plugins/` and run, using the shop's usual deployment user:
+4. Alternatively extract its `STPiGhShopware64SecurityGuard/` directory into `custom/plugins/` and run, using the shop's usual deployment user:
 
    ```sh
    php bin/console plugin:refresh
-   php bin/console plugin:install --activate Sw64SecurityGuard
+   php bin/console plugin:install --activate STPiGhShopware64SecurityGuard
    php bin/console cache:clear
    php bin/console messenger:stop-workers
    ```
@@ -68,7 +72,7 @@ There are no activation-time account changes, migrations, remote update checks o
 
 ## Configuration
 
-Values live under `Sw64SecurityGuard.config.*`. Missing values use these defaults:
+Values live under `STPiGhShopware64SecurityGuard.config.*`. Missing values use these defaults:
 
 | Key | Default | Effect / operational cost |
 | --- | --- | --- |
@@ -109,4 +113,4 @@ Full disposable kernel/API tests are documented in [tests-kernel](tests-kernel/R
 
 ## Official-plugin comparison
 
-0.3.0 adapts seven focused controls from the MIT-licensed SwagPlatformSecurity 1.0.39 reference: entity ACL for state-machine actions, a 300-character Unicode product-search bound (arrays rejected), generic unknown-customer recovery success, sales-channel newsletter double opt in, combined cart quantities, sensitive SQL business-event log suppression, and callback protection in the separate SEO Twig environment. Existing records and other configured log sinks remain the operator's responsibility. The [complete comparison](docs/official-plugin-comparison.md) records all reviewed fix classes and remaining gaps. This does not replace the entire official plugin or overwrite Core/server files.
+0.4.0 adapts seven focused controls from the MIT-licensed SwagPlatformSecurity 1.0.39 reference: entity ACL for state-machine actions, a 300-character Unicode product-search bound (arrays rejected), generic unknown-customer recovery success, sales-channel newsletter double opt in, combined cart quantities, sensitive SQL business-event log suppression, and callback protection in the separate SEO Twig environment. Existing records and other configured log sinks remain the operator's responsibility. The [complete comparison](docs/official-plugin-comparison.md) records all reviewed fix classes and remaining gaps. This does not replace the entire official plugin or overwrite Core/server files.

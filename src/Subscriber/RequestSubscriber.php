@@ -1,10 +1,10 @@
 <?php declare(strict_types=1);
 
-namespace Sw64SecurityGuard\Subscriber;
+namespace STPiGh\Shopware64SecurityGuard\Subscriber;
 
-use Sw64SecurityGuard\Security\Policy;
-use Sw64SecurityGuard\Security\Settings;
-use Sw64SecurityGuard\Security\AllowedHostResolver;
+use STPiGh\Shopware64SecurityGuard\Security\Policy;
+use STPiGh\Shopware64SecurityGuard\Security\Settings;
+use STPiGh\Shopware64SecurityGuard\Security\AllowedHostResolver;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Api\Context\AdminApiSource;
 use Shopware\Core\Framework\Context;
@@ -161,6 +161,6 @@ final class RequestSubscriber implements EventSubscriberInterface
         if ($this->settings->enabled('logClientIp')) {
             $context['client_ip'] = $request->getClientIp();
         }
-        $this->logger->warning('Sw64SecurityGuard blocked a request', $context);
+        $this->logger->warning('STPiGhShopware64SecurityGuard blocked a request', $context);
     }
 }

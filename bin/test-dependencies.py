@@ -26,7 +26,7 @@ requirements = {
 if args.version == '6.4.0.0':
     requirements['enqueue/dbal'] = '0.10.0'
 project = {
-    'name': 'sw64-security-guard/regression-fixture',
+    'name': 'stpi/stpigh-security-regression-fixture',
     'type': 'project',
     'license': 'MIT',
     'require': requirements,

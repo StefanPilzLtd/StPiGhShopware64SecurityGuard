@@ -1,4 +1,4 @@
-# Validation — 0.3.0
+# Validation — 0.4.0
 
 All results below use isolated synthetic fixtures, never a production shop. Passing them does not establish complete CVE coverage, third-party compatibility or production approval.
 
@@ -6,20 +6,20 @@ All results below use isolated synthetic fixtures, never a production shop. Pass
 
 | Core | PHP | Tests | Assertions | Intentional skips |
 | --- | --- | --- | --- | --- |
-| 6.4.0.0 | 7.4.33 | 180 | 281 | 2 |
-| 6.4.16.0 | 7.4.33 | 180 | 284 | 0 |
-| 6.4.20.2 | 7.4.33 | 180 | 284 | 0 |
-| 6.4.16.0 | 8.3.25 | 180 | 284 | 0 |
+| 6.4.0.0 | 7.4.33 | 188 | 296 | 2 |
+| 6.4.16.0 | 7.4.33 | 188 | 299 | 0 |
+| 6.4.20.2 | 7.4.33 | 188 | 299 | 0 |
+| 6.4.16.0 | 8.3.25 | 188 | 299 | 0 |
 
 There were no failures or errors. The two early-6.4 skips concern the absent feature tag and absent core rate-limiter service; neither can be exercised on that core. Boundary versions use separately resolved dependency projects. See [machine-readable matrix](validation-matrix.json).
 
 The suite covers malformed and valid aggregation input; nested identifiers; real core JSON event ordering; request/media restrictions; exact guest order filters; persisted ownership decisions; conflicting payment IDs; customer logout identity invalidation; template Context aliases/methods/sources; feature-tag string compilation; original and combined CSP policies; restricted clone/config/extension actions; XML DTD/parameter entities/XInclude without external reads; unsafe ZIP paths/roots; pre-extraction rejection preserving an existing installation; reviewed webhook delivery, redirects and nonseekable request bodies. The actual core `PluginExtractor` plus the new preflight installs and replaces the exact built upload archive.
 
-All 52 PHP files (source, unit tests and kernel scripts) passed PHP 7.4 syntax validation. System-config XML validates against tested core schemas; service XML validates against Symfony's schema. The upload archive is deterministic within the tested build environment and produced byte-identical hashes on repeated builds.
+All 53 PHP files (source, unit tests and kernel scripts) passed PHP 7.4 syntax validation. System-config XML validates against tested core schemas; service XML validates against Symfony's schema. The upload archive is deterministic within the tested build environment and produced byte-identical hashes on repeated builds.
 
 ## Actual kernel/API checks
 
-The [sanitized check record](validation-kernel.json) records 47 passed local full-platform checks, including loading the actual extracted upload package. It uses a fresh isolated Shopware 6.4.16.0 base on PHP 8.3.25 with this plugin as its only additional plugin. Synthetic customers/guest orders, document metadata, restricted/full-admin OAuth users, product cloning, configuration writes and the local offline invoice payment handler are exercised. Foreign actions are rejected while owner/verified-guest operations work. An old context token cannot access customer data after actual Store API logout.
+The [sanitized check record](validation-kernel.json) records 50 passed local full-platform checks, including loading the actual extracted upload package. It uses a fresh isolated Shopware 6.4.16.0 base on PHP 8.3.25 with this plugin as its only additional active plugin. Synthetic customers/guest orders, document metadata, restricted/full-admin OAuth users, product cloning, configuration writes and the local offline invoice payment handler are exercised. Foreign actions are rejected while owner/verified-guest operations work. An old context token cannot access customer data after actual Store API logout.
 
 Both the real synchronous webhook dispatcher and real queued-message handler are wired to the guard and exercised against an owned local receiver: missing approval, approval, then revocation. No event body is retained by the receiver. The fixture deliberately forces the synchronous branch and separately invokes the actual queue handler. Only named check results are published.
 
@@ -35,8 +35,12 @@ The hosted workflow contains five core/PHP regression jobs, a Chromium bridge/CS
 
 No live payment provider, real customer data, production deployment, complete browser checkout or independent penetration test was used. Full end-to-end testing on every 6.4 patch release, every guest-document UX and every third-party extension remains outstanding. Test dependencies are intentionally old and may carry known vulnerabilities; fixture projects must never be exposed as live shops. See [coverage and operational restrictions](coverage.md).
 
-## 0.3.0 reference-adaptation checks
+## 0.4.0 reference-adaptation checks
 
 Additional cases cover unknown-customer recovery response shape without swallowing validation exceptions; channel-specific newsletter double opt in while preserving unsubscribe/confirmation; exact entity/operation state ACL; bounded Unicode search and nested/parameter-shadow input; quantities split across nested/distinct positions, exact boundaries and unlimited quantities; suppression of business-event SQL logs while preserving ordinary logs; and injection into the actual separate SEO factory environment while retaining handler constructor options.
 
 The full-platform harness also exercises real OAuth state-action authorization, actual recovery/newsletter endpoints with persisted newsletter status, the real SEO environment, SQL handler and registered cart validator chain, plus accepted Unicode and rejected nested product search. These are isolated synthetic tests, not evidence that every official patch or production integration works.
+
+## 0.4.0 identity handover
+
+Identity regressions verify that the old and new bundles cannot build together, old configuration is read only as a fallback, and new false/empty settings override legacy values. New empty/null/malformed webhook configuration never revives a legacy approval. The kernel harness also checks persisted legacy settings and actual transport handover/revocation. See [renaming instructions](renaming.md).

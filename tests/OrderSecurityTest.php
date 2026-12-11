@@ -13,9 +13,9 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\MultiFilter;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
-use Sw64SecurityGuard\SalesChannel\SafeOrderRoute;
-use Sw64SecurityGuard\SalesChannel\SafePaymentRoute;
-use Sw64SecurityGuard\Security\OrderAccess;
+use STPiGh\Shopware64SecurityGuard\SalesChannel\SafeOrderRoute;
+use STPiGh\Shopware64SecurityGuard\SalesChannel\SafePaymentRoute;
+use STPiGh\Shopware64SecurityGuard\Security\OrderAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 

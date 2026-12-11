@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-11
+
+- Rename the technical identity to `STPiGhShopware64SecurityGuard`, PHP namespace to `STPiGh\Shopware64SecurityGuard`, and Composer package to `stpi/stpigh-shopware64-security-guard`.
+- Rename repository, upload ZIP root, service identifiers and current configuration prefix consistently.
+- Read old `Sw64SecurityGuard.config.*` values only when the corresponding new setting is absent. Explicit new webhook revocation never falls back to old approval.
+- Reject simultaneous active old/new bundles and document the maintenance-mode handover/rollback. No automatic account/configuration changes.
+
+This is a new Shopware identity rather than an in-place update of the old entry. Previous release assets remain unchanged.
+
 ## 0.3.0 — 2026-12-11
 
 Seven focused additions following review of the MIT-licensed SwagPlatformSecurity 1.0.39 reference package:

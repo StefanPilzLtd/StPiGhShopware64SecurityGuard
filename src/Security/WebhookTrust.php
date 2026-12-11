@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace Sw64SecurityGuard\Security;
+namespace STPiGh\Shopware64SecurityGuard\Security;
 
 use Doctrine\DBAL\Connection;
 
@@ -12,7 +12,10 @@ final class WebhookTrust
 
     public function allows(string $url, string $body): bool
     {
-        $raw = $this->connection->fetchOne('SELECT configuration_value FROM system_config WHERE configuration_key = ? AND sales_channel_id IS NULL', ['Sw64SecurityGuard.config.approvedWebhookIds']);
+        $raw = $this->connection->fetchOne('SELECT configuration_value FROM system_config WHERE configuration_key = ? AND sales_channel_id IS NULL', ['STPiGhShopware64SecurityGuard.config.approvedWebhookIds']);
+        if ($raw === false || $raw === null) {
+            $raw = $this->connection->fetchOne('SELECT configuration_value FROM system_config WHERE configuration_key = ? AND sales_channel_id IS NULL', ['Sw64SecurityGuard.config.approvedWebhookIds']);
+        }
         $configuration = is_string($raw) ? json_decode($raw, true) : null;
         $value = is_array($configuration) ? ($configuration['_value'] ?? null) : null;
         $ids = is_string($value) ? preg_split('/[\s,;]+/', strtolower($value), -1, PREG_SPLIT_NO_EMPTY) : [];

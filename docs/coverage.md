@@ -1,4 +1,4 @@
-# Coverage and limits — 0.3.0
+# Coverage and limits — 0.4.0
 
 This is a mitigation matrix, **not a list of completely fixed CVEs**. The project implements narrow defensive rules based on already public upstream advisories. Tests exercise representative rejection/allow cases; they do not prove all exploit variants impossible. No original vulnerability discovery is claimed.
 

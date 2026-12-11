@@ -2,9 +2,9 @@
 
 use PHPUnit\Framework\TestCase;
 use Doctrine\DBAL\Connection;
-use Sw64SecurityGuard\Security\Settings;
-use Sw64SecurityGuard\Security\AllowedHostResolver;
-use Sw64SecurityGuard\Subscriber\RequestSubscriber;
+use STPiGh\Shopware64SecurityGuard\Security\Settings;
+use STPiGh\Shopware64SecurityGuard\Security\AllowedHostResolver;
+use STPiGh\Shopware64SecurityGuard\Subscriber\RequestSubscriber;
 use Psr\Log\NullLogger;
 use Shopware\Core\Framework\Api\EventListener\JsonRequestTransformerListener;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
@@ -109,7 +109,7 @@ final class RequestTest extends TestCase
     public function testExpectedResetHostAndConfiguredAlternateWork(): void
     {
         foreach (['shop.example.test', 'alternate.example'] as $host) {
-            $this->subscriber(['Sw64SecurityGuard.config.allowedHosts' => 'shop.example.test, alternate.example'])->onRequest($this->event(Request::create('https://' . $host . '/api/_action/user/user-recovery', 'POST')));
+            $this->subscriber(['STPiGhShopware64SecurityGuard.config.allowedHosts' => 'shop.example.test, alternate.example'])->onRequest($this->event(Request::create('https://' . $host . '/api/_action/user/user-recovery', 'POST')));
         }
         self::assertTrue(true);
     }
@@ -132,7 +132,7 @@ final class RequestTest extends TestCase
     public function testExtensionWritesAreLocked(string $path, string $method): void
     {
         $this->expectException(AccessDeniedHttpException::class);
-        $this->subscriber(['Sw64SecurityGuard.config.lockExtensionChanges' => true])->onRequest($this->event(Request::create($path, $method)));
+        $this->subscriber(['STPiGhShopware64SecurityGuard.config.lockExtensionChanges' => true])->onRequest($this->event(Request::create($path, $method)));
     }
 
     public function extensionWrites(): array
@@ -142,9 +142,9 @@ final class RequestTest extends TestCase
 
     public function testExtensionUnlockAndSettingsRemainAccessible(): void
     {
-        $subscriber = $this->subscriber(['Sw64SecurityGuard.config.lockExtensionChanges' => false]);
+        $subscriber = $this->subscriber(['STPiGhShopware64SecurityGuard.config.lockExtensionChanges' => false]);
         $subscriber->onRequest($this->event(Request::create('/api/_action/extension/upload', 'POST')));
-        $subscriber->onRequest($this->event(Request::create('/api/_action/system-config', 'POST', ['Sw64SecurityGuard.config.lockExtensionChanges' => false])));
+        $subscriber->onRequest($this->event(Request::create('/api/_action/system-config', 'POST', ['STPiGhShopware64SecurityGuard.config.lockExtensionChanges' => false])));
         self::assertTrue(true);
     }
 
@@ -242,7 +242,7 @@ final class RequestTest extends TestCase
 
     public function testConfigurationActionCannotBypassTheGuardViaItsInternalSystemContext(): void
     {
-        $request = Request::create('/api/_action/system-config', 'POST', ['Sw64SecurityGuard.config.approvedWebhookIds' => '11111111111111111111111111111111']);
+        $request = Request::create('/api/_action/system-config', 'POST', ['STPiGhShopware64SecurityGuard.config.approvedWebhookIds' => '11111111111111111111111111111111']);
         $source = new \Shopware\Core\Framework\Api\Context\AdminApiSource('22222222222222222222222222222222');
         $source->setPermissions(['system_config:update', 'system_config:create', 'system_config:delete']);
         $request->attributes->set(\Shopware\Core\PlatformRequest::ATTRIBUTE_CONTEXT_OBJECT, new \Shopware\Core\Framework\Context($source));
