@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Security;
+namespace StPiGh\Shopware64SecurityGuard\Security;
 
 use Doctrine\DBAL\Connection;
 
@@ -12,9 +12,11 @@ final class WebhookTrust
 
     public function allows(string $url, string $body): bool
     {
-        $raw = $this->connection->fetchOne('SELECT configuration_value FROM system_config WHERE configuration_key = ? AND sales_channel_id IS NULL', ['STPiGhShopware64SecurityGuard.config.approvedWebhookIds']);
-        if ($raw === false || $raw === null) {
-            $raw = $this->connection->fetchOne('SELECT configuration_value FROM system_config WHERE configuration_key = ? AND sales_channel_id IS NULL', ['Sw64SecurityGuard.config.approvedWebhookIds']);
+        $raw = false;
+        foreach (['StPiGhShopware64SecurityGuard', 'STPiGhShopware64SecurityGuard', 'Sw64SecurityGuard'] as $identity) {
+            // MySQL config-key collation can ignore case; distinguish the two published spellings.
+            $raw = $this->connection->fetchOne('SELECT configuration_value FROM system_config WHERE BINARY configuration_key = ? AND sales_channel_id IS NULL', [$identity . '.config.approvedWebhookIds']);
+            if ($raw !== false && $raw !== null) { break; }
         }
         $configuration = is_string($raw) ? json_decode($raw, true) : null;
         $value = is_array($configuration) ? ($configuration['_value'] ?? null) : null;

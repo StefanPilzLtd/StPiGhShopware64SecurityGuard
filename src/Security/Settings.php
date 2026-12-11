@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Security;
+namespace StPiGh\Shopware64SecurityGuard\Security;
 
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 
@@ -62,12 +62,15 @@ final class Settings
 
     private function value(string $key)
     {
-        $value = $this->config->get('STPiGhShopware64SecurityGuard.config.' . $key);
+        $value = $this->config->get('StPiGhShopware64SecurityGuard.config.' . $key);
 
         if ($value !== null) { return $value; }
         // get() filters out inactive plugins. The legacy identity must be inactive during handover.
-        $legacy = $this->config->getDomain('Sw64SecurityGuard.config.');
+        foreach (['STPiGhShopware64SecurityGuard.config.', 'Sw64SecurityGuard.config.'] as $prefix) {
+            $legacy = $this->config->getDomain($prefix);
+            if (array_key_exists($prefix . $key, $legacy)) { return $legacy[$prefix . $key]; }
+        }
 
-        return $legacy['Sw64SecurityGuard.config.' . $key] ?? null;
+        return null;
     }
 }

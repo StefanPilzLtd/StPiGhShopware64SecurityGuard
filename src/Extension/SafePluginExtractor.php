@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Extension;
+namespace StPiGh\Shopware64SecurityGuard\Extension;
 
 use Shopware\Core\Framework\Plugin\PluginExtractor;
-use STPiGh\Shopware64SecurityGuard\Security\XmlPackageInspector;
+use StPiGh\Shopware64SecurityGuard\Security\XmlPackageInspector;
 
 final class SafePluginExtractor extends PluginExtractor
 {

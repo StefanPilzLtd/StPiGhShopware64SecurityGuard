@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Subscriber;
+namespace StPiGh\Shopware64SecurityGuard\Subscriber;
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;

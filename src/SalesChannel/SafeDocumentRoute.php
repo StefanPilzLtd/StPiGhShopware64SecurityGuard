@@ -1,10 +1,10 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\SalesChannel;
+namespace StPiGh\Shopware64SecurityGuard\SalesChannel;
 
 use Shopware\Core\Checkout\Document\SalesChannel\AbstractDocumentRoute;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
-use STPiGh\Shopware64SecurityGuard\Security\OrderAccess;
+use StPiGh\Shopware64SecurityGuard\Security\OrderAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 

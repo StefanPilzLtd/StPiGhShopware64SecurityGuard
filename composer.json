@@ -3,11 +3,11 @@
   "description": "Targeted, configurable security mitigations for legacy Shopware 6.4. Not a complete security backport or replacement for upgrades.",
   "type": "shopware-platform-plugin",
   "license": "MIT",
-  "version": "0.4.0",
-  "homepage": "https://github.com/StefanPilzLtd/STPiGhShopware64SecurityGuard",
+  "version": "0.4.1",
+  "homepage": "https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard",
   "support": {
-    "issues": "https://github.com/StefanPilzLtd/STPiGhShopware64SecurityGuard/issues",
-    "source": "https://github.com/StefanPilzLtd/STPiGhShopware64SecurityGuard"
+    "issues": "https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/issues",
+    "source": "https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard"
   },
   "require": {
     "php": ">=7.4.3",
@@ -18,14 +18,14 @@
   },
   "autoload": {
     "psr-4": {
-      "STPiGh\\Shopware64SecurityGuard\\": "src/"
+      "StPiGh\\Shopware64SecurityGuard\\": "src/"
     }
   },
   "extra": {
-    "shopware-plugin-class": "STPiGh\\Shopware64SecurityGuard\\STPiGhShopware64SecurityGuard",
+    "shopware-plugin-class": "StPiGh\\Shopware64SecurityGuard\\StPiGhShopware64SecurityGuard",
     "label": {
-      "de-DE": "STPiGh Shopware 6.4 Security Guard",
-      "en-GB": "STPiGh Shopware 6.4 Security Guard"
+      "de-DE": "StPiGh Shopware 6.4 Security Guard",
+      "en-GB": "StPiGh Shopware 6.4 Security Guard"
     },
     "description": {
       "de-DE": "Gezielte Schutzmaßnahmen für Shopware 6.4. Keine vollständige Schließung aller Sicherheitslücken; Core- und Bibliotheksupdates bleiben erforderlich.",

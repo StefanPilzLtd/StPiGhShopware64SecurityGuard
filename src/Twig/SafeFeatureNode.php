@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Twig;
+namespace StPiGh\Shopware64SecurityGuard\Twig;
 
 use Shopware\Core\Framework\Adapter\Twig\Node\FeatureCallSilentToken;
 use Twig\Compiler;

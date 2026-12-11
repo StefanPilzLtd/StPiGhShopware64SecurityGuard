@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Webhook;
+namespace StPiGh\Shopware64SecurityGuard\Webhook;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
@@ -10,7 +10,7 @@ use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerInterface;
-use STPiGh\Shopware64SecurityGuard\Security\WebhookTrust;
+use StPiGh\Shopware64SecurityGuard\Security\WebhookTrust;
 
 /** Only injected into webhook delivery, not app registration/payment or general HTTP clients. */
 final class GuardedWebhookClient extends Client
@@ -29,7 +29,7 @@ final class GuardedWebhookClient extends Client
         if ($position !== null) { $body->seek($position); }
         else { $request = $request->withBody(\GuzzleHttp\Psr7\Utils::streamFor($payload)); }
         if (!$this->trust->allows((string) $request->getUri(), $payload)) {
-            $this->logger->warning('STPiGhShopware64SecurityGuard suppressed an unapproved webhook delivery', ['reason' => 'webhook_not_approved']);
+            $this->logger->warning('StPiGhShopware64SecurityGuard suppressed an unapproved webhook delivery', ['reason' => 'webhook_not_approved']);
             // Do not fail a checkout/business event merely because its optional notification is suppressed.
             return Create::promiseFor(new Response(204, ['X-Sw64-Security-Guard' => 'webhook-suppressed']));
         }

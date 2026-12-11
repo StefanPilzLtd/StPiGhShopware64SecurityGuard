@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use STPiGh\Shopware64SecurityGuard\Security\SafeAggregationParser;
+use StPiGh\Shopware64SecurityGuard\Security\SafeAggregationParser;
 use Shopware\Core\Content\Product\ProductDefinition;
 use Shopware\Core\Framework\DataAbstractionLayer\Exception\InvalidAggregationQueryException;
 use Shopware\Core\Framework\DataAbstractionLayer\Exception\SearchRequestException;

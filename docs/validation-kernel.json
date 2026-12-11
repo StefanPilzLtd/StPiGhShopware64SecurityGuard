@@ -188,6 +188,14 @@
       "passed": true
     },
     {
+      "check": "Canonical empty webhook approval overrides uppercase legacy row under actual MySQL collation",
+      "passed": true
+    },
+    {
+      "check": "Uppercase 0.4.0 approval is preserved when the canonical row is absent",
+      "passed": true
+    },
+    {
       "check": "Actual queued webhook suppressed when approval missing or revoked",
       "passed": true
     },

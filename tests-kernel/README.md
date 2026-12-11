@@ -14,7 +14,7 @@ export SW64_KERNEL_PROJECT="$PWD/.kernel-runtime"
 export SW64_KERNEL_DATABASE_URL='mysql://root@127.0.0.1:3306/sw64_guard_fixture'
 php tests-kernel/console.php --static-loader system:install --create-database --force --basic-setup --no-assign-theme --no-interaction
 php tests-kernel/console.php plugin:refresh
-php tests-kernel/console.php plugin:install --activate STPiGhShopware64SecurityGuard
+php tests-kernel/console.php plugin:install --activate StPiGhShopware64SecurityGuard
 php tests-kernel/console.php cache:clear
 ```
 

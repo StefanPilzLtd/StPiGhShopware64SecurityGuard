@@ -2,7 +2,7 @@
 
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
-use STPiGh\Shopware64SecurityGuard\Subscriber\PrivilegeSubscriber;
+use StPiGh\Shopware64SecurityGuard\Subscriber\PrivilegeSubscriber;
 use Shopware\Core\Framework\Api\Context\AdminApiSource;
 use Shopware\Core\Framework\Api\Context\SystemSource;
 use Shopware\Core\Framework\Context;
@@ -85,7 +85,7 @@ final class PrivilegeTest extends TestCase
         $source->setIsAdmin(true);
         $definition = new \Shopware\Core\System\SystemConfig\SystemConfigDefinition();
         $primary = ['id' => Uuid::fromHexToBytes(self::USER)];
-        $command = new UpdateCommand($definition, ['configuration_key' => 'STPiGhShopware64SecurityGuard.config.approvedWebhookIds', 'configuration_value' => '{"_value":"11111111111111111111111111111111"}'], $primary, new EntityExistence('system_config', $primary, true, false, false, []), '/0');
+        $command = new UpdateCommand($definition, ['configuration_key' => 'StPiGhShopware64SecurityGuard.config.approvedWebhookIds', 'configuration_value' => '{"_value":"11111111111111111111111111111111"}'], $primary, new EntityExistence('system_config', $primary, true, false, false, []), '/0');
         $event = new PreWriteValidationEvent(WriteContext::createFromContext(new Context($source)), [$command]);
         $this->expectException(AccessDeniedHttpException::class);
         (new PrivilegeSubscriber())->onValidate($event);

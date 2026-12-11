@@ -1,15 +1,17 @@
-# Technical identity from 0.4.0
+# Technical identity from 0.4.1
 
-The public plugin follows the requested `STPiGh` prefix:
+The public plugin follows the requested `StPiGh` prefix:
 
 | Identifier | Value |
 | --- | --- |
-| Technical name / ZIP root | `STPiGhShopware64SecurityGuard` |
-| PHP namespace | `STPiGh\Shopware64SecurityGuard` |
-| Entry class | `STPiGh\Shopware64SecurityGuard\STPiGhShopware64SecurityGuard` |
+| Technical name / ZIP root | `StPiGhShopware64SecurityGuard` |
+| PHP namespace | `StPiGh\Shopware64SecurityGuard` |
+| Entry class | `StPiGh\Shopware64SecurityGuard\StPiGhShopware64SecurityGuard` |
 | Composer package | `stpi/stpigh-shopware64-security-guard` |
-| Current config prefix | `STPiGhShopware64SecurityGuard.config.` |
-| Repository | `StefanPilzLtd/STPiGhShopware64SecurityGuard` |
+| Current config prefix | `StPiGhShopware64SecurityGuard.config.` |
+| Repository | `StefanPilzLtd/StPiGhShopware64SecurityGuard` |
+
+For an existing uppercase `STPiGhShopware64SecurityGuard` 0.4.0 installation, use the [case correction](case-correction.md) instead of the steps below.
 
 ## Existing installations of 0.1–0.3
 
@@ -20,9 +22,9 @@ This is a new Shopware plugin identity, so uploading the renamed ZIP does not up
 
 ```sh
 php bin/console plugin:refresh
-php bin/console plugin:install STPiGhShopware64SecurityGuard
+php bin/console plugin:install StPiGhShopware64SecurityGuard
 php bin/console plugin:deactivate Sw64SecurityGuard
-php bin/console plugin:activate STPiGhShopware64SecurityGuard
+php bin/console plugin:activate StPiGhShopware64SecurityGuard
 php bin/console cache:clear
 php bin/console messenger:stop-workers
 ```

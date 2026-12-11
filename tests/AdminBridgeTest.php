@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use STPiGh\Shopware64SecurityGuard\Subscriber\AdminBridgeSubscriber;
+use StPiGh\Shopware64SecurityGuard\Subscriber\AdminBridgeSubscriber;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;

@@ -5,4 +5,4 @@ if (!is_file($autoload)) {
     throw new RuntimeException('Run composer install or set SW64_TEST_VENDOR_AUTOLOAD.');
 }
 $loader = require $autoload;
-$loader->addPsr4('STPiGh\\Shopware64SecurityGuard\\', dirname(__DIR__) . '/src/');
+$loader->addPsr4('StPiGh\\Shopware64SecurityGuard\\', dirname(__DIR__) . '/src/');

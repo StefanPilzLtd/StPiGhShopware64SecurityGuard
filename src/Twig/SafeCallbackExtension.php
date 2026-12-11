@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Twig;
+namespace StPiGh\Shopware64SecurityGuard\Twig;
 
 use Twig\Error\RuntimeError;
 use Twig\Extension\AbstractExtension;
@@ -68,7 +68,7 @@ final class SafeCallbackExtension extends AbstractExtension
     private function closure($callback): \Closure
     {
         if (!$callback instanceof \Closure) {
-            throw new RuntimeError('STPiGhShopware64SecurityGuard permits only Twig arrow closures in callback filters.');
+            throw new RuntimeError('StPiGhShopware64SecurityGuard permits only Twig arrow closures in callback filters.');
         }
 
         return $callback;

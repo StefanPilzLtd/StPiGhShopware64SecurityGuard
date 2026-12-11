@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "production": false,
   "matrix": [
     {
       "core": "6.4.0.0",
       "php": "7.4.33",
-      "tests": 188,
-      "assertions": 296,
+      "tests": 194,
+      "assertions": 312,
       "failures": 0,
       "errors": 0,
       "skipped": 2
@@ -14,8 +14,8 @@
     {
       "core": "6.4.16.0",
       "php": "7.4.33",
-      "tests": 188,
-      "assertions": 299,
+      "tests": 194,
+      "assertions": 315,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -23,8 +23,8 @@
     {
       "core": "6.4.20.2",
       "php": "7.4.33",
-      "tests": 188,
-      "assertions": 299,
+      "tests": 194,
+      "assertions": 315,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -32,8 +32,8 @@
     {
       "core": "6.4.16.0",
       "php": "8.3.25",
-      "tests": 188,
-      "assertions": 299,
+      "tests": 194,
+      "assertions": 315,
       "failures": 0,
       "errors": 0,
       "skipped": 0

@@ -110,7 +110,7 @@ jobs:
         run: |
           php tests-kernel/console.php --static-loader system:install --create-database --force --basic-setup --no-assign-theme --no-interaction
           php tests-kernel/console.php plugin:refresh
-          php tests-kernel/console.php plugin:install --activate STPiGhShopware64SecurityGuard
+          php tests-kernel/console.php plugin:install --activate StPiGhShopware64SecurityGuard
           php tests-kernel/console.php cache:clear
       - name: Customer, guest, payment, document, logout, Twig and actual webhook transports
         run: |

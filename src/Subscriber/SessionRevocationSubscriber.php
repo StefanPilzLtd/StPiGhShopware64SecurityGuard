@@ -1,13 +1,13 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Subscriber;
+namespace StPiGh\Shopware64SecurityGuard\Subscriber;
 
 use Doctrine\DBAL\Connection;
 use Shopware\Core\Framework\DataAbstractionLayer\Event\EntityWrittenEvent;
 use Shopware\Core\Framework\DataAbstractionLayer\Write\Command\UpdateCommand;
 use Shopware\Core\Framework\DataAbstractionLayer\Write\Validation\PreWriteValidationEvent;
 use Shopware\Core\Framework\Uuid\Uuid;
-use STPiGh\Shopware64SecurityGuard\Security\Settings;
+use StPiGh\Shopware64SecurityGuard\Security\Settings;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /** Revokes refresh/recovery tokens only when persisted security fields actually change. */

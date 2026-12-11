@@ -9,17 +9,17 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / 'composer.json').read_text())['version']
 DIST = ROOT / 'dist'
 DIST.mkdir(exist_ok=True)
-archive = DIST / ('STPiGhShopware64SecurityGuard-' + VERSION + '.zip')
+archive = DIST / ('StPiGhShopware64SecurityGuard-' + VERSION + '.zip')
 files = [ROOT / name for name in ('composer.json', 'LICENSE', 'README.md', 'README.de.md', 'SECURITY.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md')]
 files += sorted((ROOT / 'src').rglob('*'))
 files += sorted((ROOT / 'docs').rglob('*.md'))
 files += [ROOT / 'docs/validation-kernel.json', ROOT / 'docs/validation-matrix.json']
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as output:
-    directories = {'STPiGhShopware64SecurityGuard/'}
+    directories = {'StPiGhShopware64SecurityGuard/'}
     for path in files:
         for parent in path.relative_to(ROOT).parents:
             if str(parent) != '.':
-                directories.add('STPiGhShopware64SecurityGuard/' + parent.as_posix() + '/')
+                directories.add('StPiGhShopware64SecurityGuard/' + parent.as_posix() + '/')
     for directory in sorted(directories):
         info = zipfile.ZipInfo(directory, date_time=(2026, 1, 1, 0, 0, 0))
         info.create_system = 3
@@ -28,7 +28,7 @@ with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslev
     for path in sorted(files):
         if not path.is_file() or path.is_symlink():
             continue
-        info = zipfile.ZipInfo('STPiGhShopware64SecurityGuard/' + path.relative_to(ROOT).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
+        info = zipfile.ZipInfo('StPiGhShopware64SecurityGuard/' + path.relative_to(ROOT).as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
         info.compress_type = zipfile.ZIP_DEFLATED
         info.create_system = 3
         info.external_attr = 0o100644 << 16

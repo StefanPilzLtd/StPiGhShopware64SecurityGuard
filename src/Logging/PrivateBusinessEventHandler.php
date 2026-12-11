@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Logging;
+namespace StPiGh\Shopware64SecurityGuard\Logging;
 
 use Shopware\Core\Framework\Log\Monolog\DoctrineSQLHandler;
 

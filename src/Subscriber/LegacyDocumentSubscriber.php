@@ -1,10 +1,10 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Subscriber;
+namespace StPiGh\Shopware64SecurityGuard\Subscriber;
 
 use Shopware\Core\PlatformRequest;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
-use STPiGh\Shopware64SecurityGuard\Security\OrderAccess;
+use StPiGh\Shopware64SecurityGuard\Security\OrderAccess;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;

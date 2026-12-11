@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\Security;
+namespace StPiGh\Shopware64SecurityGuard\Security;
 
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 

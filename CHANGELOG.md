@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-12
+
+- Correct the requested prefix casing to `StPiGh` in the technical identity, PHP namespace, ZIP root, repository and labels. The lowercase Composer package is unchanged.
+- Preserve read-only configuration fallback from both the 0.4.0 `STPiGhShopware64SecurityGuard` identity and the older `Sw64SecurityGuard` identity.
+- Match webhook configuration keys by exact bytes so an explicit new revocation cannot be bypassed through case-insensitive database collation.
+- Document the offline case-only handover; do not keep both case variants in the plugin directory.
+
 ## 0.4.0 — 2026-12-11
 
 - Rename the technical identity to `STPiGhShopware64SecurityGuard`, PHP namespace to `STPiGh\Shopware64SecurityGuard`, and Composer package to `stpi/stpigh-shopware64-security-guard`.

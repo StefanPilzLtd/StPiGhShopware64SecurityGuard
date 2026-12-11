@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace STPiGh\Shopware64SecurityGuard\SalesChannel;
+namespace StPiGh\Shopware64SecurityGuard\SalesChannel;
 
 use Shopware\Core\Content\Newsletter\SalesChannel\AbstractNewsletterSubscribeRoute;
 use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
