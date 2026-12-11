@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<container xmlns="http://symfony.com/schema/dic/services" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+    <parameters><parameter key="sw64_security_guard.app_url"></parameter></parameters>
+    <services>
+        <service id="Sw64SecurityGuard\Security\Settings">
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+        </service>
+        <service id="Sw64SecurityGuard\Security\AllowedHostResolver">
+            <argument type="service" id="Sw64SecurityGuard\Security\Settings"/>
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument>%env(default:sw64_security_guard.app_url:APP_URL)%</argument>
+        </service>
+        <service id="Sw64SecurityGuard\Security\SafeAggregationParser" decorates="Shopware\Core\Framework\DataAbstractionLayer\Search\Parser\AggregationParser" decoration-priority="-1000">
+            <argument type="service" id="Sw64SecurityGuard\Security\SafeAggregationParser.inner"/>
+        </service>
+        <service id="Sw64SecurityGuard\Subscriber\RequestSubscriber">
+            <argument type="service" id="Sw64SecurityGuard\Security\Settings"/>
+            <argument type="service" id="Sw64SecurityGuard\Security\AllowedHostResolver"/>
+            <argument type="service" id="logger"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+        <service id="Sw64SecurityGuard\Subscriber\PrivilegeSubscriber"><tag name="kernel.event_subscriber"/></service>
+        <service id="Sw64SecurityGuard\Subscriber\SessionRevocationSubscriber">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument type="service" id="Sw64SecurityGuard\Security\Settings"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+        <service id="Sw64SecurityGuard\Twig\SafeCallbackExtension"/>
+    </services>
+</container>

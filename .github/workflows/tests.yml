@@ -1,0 +1,57 @@
+name: Regression tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - core: '6.4.0.0'
+            php: '7.4'
+          - core: '6.4.16.0'
+            php: '7.4'
+          - core: '6.4.20.2'
+            php: '7.4'
+          - core: '6.4.20.2'
+            php: '8.1'
+          - core: '6.4.16.0'
+            php: '8.3'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, dom, fileinfo, gd, iconv, intl, mbstring, pdo_mysql, simplexml, xml, zip
+          tools: composer:2.2
+          coverage: none
+      - name: Prepare disposable legacy-core fixture
+        run: python3 bin/test-dependencies.py '${{ matrix.core }}'
+      - name: Install fixture without plugins or scripts
+        run: composer --working-dir=.test-runtime update --no-plugins --no-scripts --prefer-dist --no-progress --no-interaction
+      - name: PHP syntax
+        run: python3 bin/check-php.py
+      - name: Reproducible upload archive
+        run: python3 bin/check-archive.py
+      - name: Regression tests against real core classes
+        env:
+          SW64_TEST_VENDOR_AUTOLOAD: ${{ github.workspace }}/.test-runtime/vendor/autoload.php
+        run: .test-runtime/vendor/bin/phpunit -c phpunit.xml --log-junit dist/phpunit.xml
+      - name: Upload test results and candidate archive
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: core-${{ matrix.core }}-php-${{ matrix.php }}
+          path: dist/
+          if-no-files-found: ignore

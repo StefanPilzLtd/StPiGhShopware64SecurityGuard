@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/v6.4.20.2/src/Core/System/SystemConfig/Schema/config.xsd">
+  <card>
+    <title>Security guard</title>
+    <title lang="de-DE">Sicherheitsregeln</title>
+    <input-field type="bool">
+      <name>blockClientAggregations</name>
+      <label>Block client Store API aggregations</label>
+      <label lang="de-DE">Client-Aggregationen der Store API sperren</label>
+      <defaultValue>true</defaultValue>
+    </input-field>
+    <input-field type="bool">
+      <name>blockClientAssociations</name>
+      <label>Block client Store API associations</label>
+      <label lang="de-DE">Client-Assoziationen der Store API sperren</label>
+      <defaultValue>true</defaultValue>
+    </input-field>
+    <input-field type="bool">
+      <name>lockExtensionChanges</name>
+      <label>Lock extension actions (enable only when needed)</label>
+      <label lang="de-DE">Erweiterungsaktionen sperren (bei Bedarf aktivieren)</label>
+      <defaultValue>false</defaultValue>
+    </input-field>
+    <input-field type="bool">
+      <name>blockRemoteMedia</name>
+      <label>Block media imports from URLs</label>
+      <label lang="de-DE">Medienimporte von URLs sperren</label>
+      <defaultValue>true</defaultValue>
+    </input-field>
+    <input-field type="bool">
+      <name>blockActiveUploads</name>
+      <label>Block active media extensions, including SVG/XML</label>
+      <label lang="de-DE">Aktive Medienformate sperren, auch SVG/XML</label>
+      <defaultValue>true</defaultValue>
+    </input-field>
+    <input-field type="bool">
+      <name>revokeChangedAdminSessions</name>
+      <label>Revoke refresh tokens after admin security changes</label>
+      <label lang="de-DE">Refresh-Tokens bei Admin-Sicherheitsänderungen widerrufen</label>
+      <defaultValue>true</defaultValue>
+    </input-field>
+    <input-field type="bool">
+      <name>logClientIp</name>
+      <label>Include client IP in blocked-request logs</label>
+      <label lang="de-DE">Client-IP bei gesperrten Anfragen protokollieren</label>
+      <defaultValue>false</defaultValue>
+    </input-field>
+    <input-field type="text">
+      <name>allowedHosts</name>
+      <label>Admin recovery hosts (comma-separated, without protocol/port)</label>
+      <label lang="de-DE">Admin-Recovery-Hosts (kommagetrennt, ohne Protokoll/Port)</label>
+      <helpText>Empty: use APP_URL and active sales channel domains. Explicit entries replace these defaults.</helpText>
+      <helpText lang="de-DE">Leer: APP_URL und aktive Verkaufskanal-Domains. Eigene Einträge ersetzen diese Vorgaben.</helpText>
+    </input-field>
+  </card>
+</config>

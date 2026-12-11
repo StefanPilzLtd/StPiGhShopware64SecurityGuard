@@ -1,0 +1,49 @@
+{
+  "name": "stefanpilzltd/shopware64-security-guard",
+  "description": "Targeted, configurable security mitigations for legacy Shopware 6.4. Not a complete security backport or replacement for upgrades.",
+  "type": "shopware-platform-plugin",
+  "license": "MIT",
+  "version": "0.1.0",
+  "homepage": "https://github.com/StefanPilzLtd/shopware64-security-guard",
+  "support": {
+    "issues": "https://github.com/StefanPilzLtd/shopware64-security-guard/issues",
+    "source": "https://github.com/StefanPilzLtd/shopware64-security-guard"
+  },
+  "require": {
+    "php": ">=7.4.3",
+    "shopware/core": ">=6.4.0.0 <6.5.0.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "Sw64SecurityGuard\\": "src/"
+    }
+  },
+  "extra": {
+    "shopware-plugin-class": "Sw64SecurityGuard\\Sw64SecurityGuard",
+    "label": {
+      "de-DE": "Shopware 6.4 Security Guard",
+      "en-GB": "Shopware 6.4 Security Guard"
+    },
+    "description": {
+      "de-DE": "Gezielte Schutzmaßnahmen für Shopware 6.4. Keine vollständige Schließung aller Sicherheitslücken; Core- und Bibliotheksupdates bleiben erforderlich.",
+      "en-GB": "Targeted mitigations for Shopware 6.4. Does not close every vulnerability; core and dependency upgrades remain necessary."
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "*": false
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "test": [
+      "@build",
+      "phpunit -c phpunit.xml"
+    ],
+    "build": "python3 bin/build.py",
+    "lint": "python3 bin/check-php.py"
+  }
+}

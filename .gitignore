@@ -1,0 +1,9 @@
+/vendor/
+/dist/
+/.phpunit.result.cache
+/.idea/
+/.vscode/
+.env
+.env.*
+*.log
+/.test-runtime/

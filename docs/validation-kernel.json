@@ -1,0 +1,88 @@
+{
+  "core": "6.4.16.0",
+  "php": "8.3.25",
+  "fixture": "isolated fresh installation; generic source candidate",
+  "checks": [
+    {
+      "check": "Generic plugin active in fresh real kernel",
+      "passed": true
+    },
+    {
+      "check": "Actual Shopware Twig uses the safe callback extension",
+      "passed": true
+    },
+    {
+      "check": "Normal Twig arrow template renders in actual container",
+      "passed": true
+    },
+    {
+      "check": "Unsafe string callback rejected by actual Shopware Twig",
+      "passed": true
+    },
+    {
+      "check": "Normal Store API product request remains available",
+      "passed": true
+    },
+    {
+      "check": "Client aggregation rejected on the real Store API endpoint",
+      "passed": true
+    },
+    {
+      "check": "Client associations rejected on the real Store API endpoint",
+      "passed": true
+    },
+    {
+      "check": "Normal empty Store API cart remains available",
+      "passed": true
+    },
+    {
+      "check": "Overlong password rejected before OAuth hashing",
+      "passed": true
+    },
+    {
+      "check": "Unapproved recovery host rejected",
+      "passed": true
+    },
+    {
+      "check": "Administration HTML remains available",
+      "passed": true
+    },
+    {
+      "check": "Normal Administration password login remains available",
+      "passed": true
+    },
+    {
+      "check": "Plugin configuration schema is reachable with the default configuration",
+      "passed": true
+    },
+    {
+      "check": "Human administrator can unlock extension changes through normal configuration API",
+      "passed": true
+    },
+    {
+      "check": "Unlocked upload reaches the normal core upload validation",
+      "passed": true
+    },
+    {
+      "check": "Human administrator can restore the extension lock",
+      "passed": true
+    },
+    {
+      "check": "Extension lock becomes effective again after configuration update",
+      "passed": true
+    },
+    {
+      "check": "Fixture login created refresh tokens",
+      "passed": true
+    },
+    {
+      "check": "Unchanged email preserves actual refresh tokens",
+      "passed": true
+    },
+    {
+      "check": "Changed email revokes actual refresh tokens through DAL changeset",
+      "passed": true
+    }
+  ],
+  "live_provider_or_production": false
+}
