@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+Seven focused additions following review of the MIT-licensed SwagPlatformSecurity 1.0.39 reference package:
+
+- Require entity read/update privileges on standard state-machine actions while preserving authorized roles.
+- Bound product-search terms to 300 Unicode characters; reject array input and normalize conflicting request sources without logging terms.
+- Return generic recovery success for unknown customers while preserving core validation and rate limiting.
+- Enforce newsletter double opt in using inherited sales-channel configuration.
+- Aggregate quantities across distinct/nested cart positions of the same product; retain trusted stock-validation bypass behavior and unlimited maxima.
+- Suppress sensitive business-event records in the standard SQL log handler while retaining operational logs.
+- Apply closure-only callback and object restrictions to the real factory-created SEO Twig environment.
+- Document all 38 supplied fix classes, provenance, adaptations and explicit remaining gaps.
+
+Search arrays are now rejected and overlong searches truncated. Newsletter `direct` requests follow channel configuration. This remains a community preview with incomplete legacy/Core/dependency coverage.
+
 ## 0.2.0 — 2026-12-11
 
 Additional targeted protections for nine published advisory areas. This remains a community preview, not a complete security backport.

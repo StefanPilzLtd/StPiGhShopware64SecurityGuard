@@ -172,6 +172,57 @@ try {
     ensure02($response->getStatusCode() === 200 && isset(json_decode($response->getContent(), true)['id']), 'Human full admin can still clone ordinary product');
     $response = adminHttp02('/api/_action/system-config', 'POST', ['Sw64SecurityGuard.config.approvedWebhookIds' => ''], $adminBearer);
     ensure02($response->getStatusCode() === 204, 'Human full admin can still manage security configuration');
+
+    $statePath = '/api/_action/state-machine/order/' . $orders['owner']['id'] . '/state';
+    $response = adminHttp02($statePath, 'GET', [], $editorBearer);
+    ensure02($response->getStatusCode() === 403 && strpos($response->getContent(), 'SW64_SECURITY_GUARD_STATE_MACHINE_PRIVILEGE_REQUIRED') !== false, 'Restricted OAuth user cannot read order transitions without order read privilege');
+    $response = adminHttp02($statePath . '/cancel', 'POST', [], $editorBearer);
+    ensure02($response->getStatusCode() === 403 && strpos($response->getContent(), 'SW64_SECURITY_GUARD_STATE_MACHINE_PRIVILEGE_REQUIRED') !== false, 'Restricted OAuth user cannot change order status without order update privilege');
+    $response = adminHttp02($statePath, 'GET', [], $adminBearer);
+    ensure02($response->getStatusCode() === 200, 'Human full admin can still list actual order transitions');
+
+    $salesContext = $kernel->getContainer()->get(SalesChannelContextFactory::class)->create(Uuid::randomHex(), $channelId);
+    $domains = $salesContext->getSalesChannel()->getDomains();
+    $domain = $domains && $domains->first() ? rtrim($domains->first()->getUrl(), '/') : null;
+    if ($domain === null) { throw new RuntimeException('Fresh basic setup needs a storefront domain for form validation tests.'); }
+    $response = http02('/store-api/account/recovery-password', 'POST', ['email' => Uuid::randomHex() . '@example.invalid', 'storefrontUrl' => $domain]);
+    ensure02($response->getStatusCode() === 200 && strpos($response->getContent(), 'CUSTOMER_NOT_FOUND') === false, 'Actual recovery endpoint returns generic success for unknown customer');
+    $response = http02('/store-api/account/recovery-password', 'POST', ['email' => $customers['owner']['email'], 'storefrontUrl' => $domain]);
+    ensure02($response->getStatusCode() === 200, 'Actual recovery endpoint still processes known customer');
+
+    $newsletterEmail = Uuid::randomHex() . '@example.invalid';
+    $config->set('core.newsletter.doubleOptIn', true, $channelId);
+    $response = http02('/store-api/newsletter/subscribe', 'POST', ['email' => $newsletterEmail, 'option' => 'direct', 'storefrontUrl' => $domain]);
+    $status = $connection->fetchOne('SELECT status FROM newsletter_recipient WHERE email = ?', [$newsletterEmail]);
+    ensure02($response->getStatusCode() === 204 && $status === 'notSet', 'Client direct newsletter request cannot bypass configured channel double opt in');
+
+    $seoTwig = $kernel->getContainer()->get('sw64_test.seo_twig');
+    ensure02($seoTwig->hasExtension(Sw64SecurityGuard\Twig\SafeCallbackExtension::class) && $seoTwig->createTemplate('{{ [1,2]|map(v => v + 1)|join }}')->render([]) === '23', 'Actual factory created SEO Twig environment preserves safe arrow expressions');
+    $blocked = false;
+    try { $seoTwig->createTemplate('{{ ["synthetic"]|map("strtoupper")|join }}')->render([]); } catch (Twig\Error\RuntimeError $exception) { $blocked = true; }
+    ensure02($blocked, 'Actual separate SEO Twig environment refuses PHP callback names');
+
+    $beforeLogs = (int) $connection->fetchOne("SELECT COUNT(*) FROM log_entry WHERE channel = 'business_events'");
+    $sqlHandler = $kernel->getContainer()->get('sw64_test.sql_handler');
+    $sqlHandler->handle(['message' => 'Synthetic sensitive event fixture', 'level' => 400, 'level_name' => 'ERROR', 'channel' => 'business_events', 'context' => ['fixture' => true], 'extra' => [], 'datetime' => new DateTimeImmutable()]);
+    ensure02($sqlHandler instanceof Sw64SecurityGuard\Logging\PrivateBusinessEventHandler && (int) $connection->fetchOne("SELECT COUNT(*) FROM log_entry WHERE channel = 'business_events'") === $beforeLogs, 'Actual SQL handler does not persist sensitive business event records');
+
+    $cart = new Shopware\Core\Checkout\Cart\Cart('synthetic', Uuid::randomHex());
+    foreach (['split-a', 'split-b'] as $lineId) {
+        $item = new Shopware\Core\Checkout\Cart\LineItem\LineItem($lineId, 'product', $productId, 3);
+        $item->setLabel('Synthetic split quantity fixture');
+        $item->setPrice(new CalculatedPrice(10, 30, new CalculatedTaxCollection(), new TaxRuleCollection(), 3));
+        $item->setQuantityInformation((new Shopware\Core\Checkout\Cart\LineItem\QuantityInformation())->setMaxPurchase(5));
+        $cart->add($item);
+    }
+    $cartErrors = $kernel->getContainer()->get('sw64_test.cart_validator')->validate($cart, $salesContext);
+    $quantityErrors = array_values(array_filter($cartErrors, static function ($error): bool { return $error instanceof Sw64SecurityGuard\Cart\CombinedQuantityError; }));
+    ensure02(count($quantityErrors) === 1 && $quantityErrors[0]->blockOrder(), 'Installed cart validator blocks combined quantity across distinct references to the same product');
+
+    $searchResponse = http02('/store-api/search', 'POST', ['search' => str_repeat('ä', 301)]);
+    ensure02($searchResponse->getStatusCode() === 200, 'Actual product search accepts bounded Unicode term');
+    $searchResponse = http02('/store-api/search', 'POST', ['search' => ['nested' => ['invalid']]]);
+    ensure02($searchResponse->getStatusCode() === 400, 'Actual product search rejects nested term before core conversion');
     unset($editorData, $editorBearer, $adminData, $adminBearer);
 
     $receiver = getenv('SW64_WEBHOOK_CAPTURE_URL') ?: 'http://127.0.0.1:8765/hooks';

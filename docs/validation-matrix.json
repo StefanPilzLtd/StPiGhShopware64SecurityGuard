@@ -5,8 +5,8 @@
     {
       "core": "6.4.0.0",
       "php": "7.4.33",
-      "tests": 159,
-      "assertions": 249,
+      "tests": 180,
+      "assertions": 281,
       "failures": 0,
       "errors": 0,
       "skipped": 2
@@ -14,8 +14,8 @@
     {
       "core": "6.4.16.0",
       "php": "7.4.33",
-      "tests": 159,
-      "assertions": 252,
+      "tests": 180,
+      "assertions": 284,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -23,8 +23,8 @@
     {
       "core": "6.4.20.2",
       "php": "7.4.33",
-      "tests": 159,
-      "assertions": 252,
+      "tests": 180,
+      "assertions": 284,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -32,8 +32,8 @@
     {
       "core": "6.4.16.0",
       "php": "8.3.25",
-      "tests": 159,
-      "assertions": 252,
+      "tests": 180,
+      "assertions": 284,
       "failures": 0,
       "errors": 0,
       "skipped": 0

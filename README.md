@@ -2,7 +2,7 @@
 
 [Deutsch](README.de.md) · [Coverage and limits](docs/coverage.md) · [Security reports](SECURITY.md)
 
-Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Community preview: **0.2.0**. Not affiliated with or endorsed by Shopware.
+Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Community preview: **0.3.0**. Not affiliated with or endorsed by Shopware.
 
 **This does not make Shopware 6.4 fully secure.** It does not backport all upstream fixes, repair compromised shops, patch PHP/dependencies, or replace an upgrade. No new vulnerability discovery or complete CVE remediation is claimed. Use a maintained Shopware/PHP stack as the long-term solution.
 
@@ -22,7 +22,7 @@ Shopware's [official security-plugin documentation](https://developer.shopware.c
 
 Read [the exact boundaries](docs/coverage.md) before relying on any of these measures. Custom controllers, direct SQL, custom importers and programmatically built DAL criteria can bypass protections at the standard request/parser boundaries.
 
-## Additional protections in 0.2.0
+## Additional protections in 0.3.0
 
 The new release addresses nine additional advisory areas with a mixture of targeted fixes and deliberately restricted features. Read [coverage](docs/coverage.md) for what is and is not fixed.
 
@@ -45,7 +45,7 @@ See [validation](docs/validation.md) for tested versions and what was actually c
 
 ## Install
 
-1. Back up files/database and test on staging. Obtain `Sw64SecurityGuard-0.2.0.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/shopware64-security-guard/releases). The release upload ZIP differs from GitHub's automatic source archive.
+1. Back up files/database and test on staging. Obtain `Sw64SecurityGuard-0.3.0.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/shopware64-security-guard/releases). The release upload ZIP differs from GitHub's automatic source archive.
 2. Verify the archive:
 
    ```sh
@@ -106,3 +106,7 @@ Full disposable kernel/API tests are documented in [tests-kernel](tests-kernel/R
 ## License
 
 [MIT](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md). No warranty. Names and trademarks belong to their respective owners.
+
+## Official-plugin comparison
+
+0.3.0 adapts seven focused controls from the MIT-licensed SwagPlatformSecurity 1.0.39 reference: entity ACL for state-machine actions, a 300-character Unicode product-search bound (arrays rejected), generic unknown-customer recovery success, sales-channel newsletter double opt in, combined cart quantities, sensitive SQL business-event log suppression, and callback protection in the separate SEO Twig environment. Existing records and other configured log sinks remain the operator's responsibility. The [complete comparison](docs/official-plugin-comparison.md) records all reviewed fix classes and remaining gaps. This does not replace the entire official plugin or overwrite Core/server files.

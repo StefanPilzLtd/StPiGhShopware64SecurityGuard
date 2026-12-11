@@ -108,6 +108,54 @@
       "passed": true
     },
     {
+      "check": "Restricted OAuth user cannot read order transitions without order read privilege",
+      "passed": true
+    },
+    {
+      "check": "Restricted OAuth user cannot change order status without order update privilege",
+      "passed": true
+    },
+    {
+      "check": "Human full admin can still list actual order transitions",
+      "passed": true
+    },
+    {
+      "check": "Actual recovery endpoint returns generic success for unknown customer",
+      "passed": true
+    },
+    {
+      "check": "Actual recovery endpoint still processes known customer",
+      "passed": true
+    },
+    {
+      "check": "Client direct newsletter request cannot bypass configured channel double opt in",
+      "passed": true
+    },
+    {
+      "check": "Actual factory created SEO Twig environment preserves safe arrow expressions",
+      "passed": true
+    },
+    {
+      "check": "Actual separate SEO Twig environment refuses PHP callback names",
+      "passed": true
+    },
+    {
+      "check": "Actual SQL handler does not persist sensitive business event records",
+      "passed": true
+    },
+    {
+      "check": "Installed cart validator blocks combined quantity across distinct references to the same product",
+      "passed": true
+    },
+    {
+      "check": "Actual product search accepts bounded Unicode term",
+      "passed": true
+    },
+    {
+      "check": "Actual product search rejects nested term before core conversion",
+      "passed": true
+    },
+    {
       "check": "Real synchronous webhook dispatcher uses guarded transport",
       "passed": true
     },

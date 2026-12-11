@@ -1,4 +1,4 @@
-# Coverage and limits — 0.2.0
+# Coverage and limits — 0.3.0
 
 This is a mitigation matrix, **not a list of completely fixed CVEs**. The project implements narrow defensive rules based on already public upstream advisories. Tests exercise representative rejection/allow cases; they do not prove all exploit variants impossible. No original vulnerability discovery is claimed.
 
@@ -30,6 +30,10 @@ The following entries deliberately distinguish a focused correction from disabli
 | Webhook event ACL bypass: [GHSA-r432-q883-wgvf](https://github.com/shopware/shopware/security/advisories/GHSA-r432-q883-wgvf) | Every standard sync/queued transport checks explicitly reviewed `approvedWebhookIds` against current active URL/event records. Empty means suppress all. No redirects. Config writes require human admin. | Review gate, **not** a creator-ACL backport. Shopware 6.4 lacks sufficient creator metadata for trustworthy automatic approval of standalone hooks. Approved recipients are trusted for the approved event. Unknown/Flow Action payload shapes are suppressed. Suppression logs a warning and returns a tagged local 204; legacy event logs can show success although no network request occurred. |
 | Extension XML external resources: [GHSA-4v6j-jh9j-pmch](https://github.com/shopware/shopware/security/advisories/GHSA-4v6j-jh9j-pmch) | Require human full admin before mutating standard extension actions; scan uploaded extension XML/XSD without entity expansion before standard `PluginExtractor` extraction; deny DTD/XInclude/schema imports/processing instructions and unsafe ZIP paths/roots/symlinks. Bounded XML sizes. | Package-boundary mitigation, **not** replacement of all XML loaders. Direct filesystem installs, existing malicious files and custom extraction/load paths need separate review. Packages using prohibited XML constructs are intentionally rejected. |
 | Installed Apps obtain admin tokens: [GHSA-28fx-g7qc-7c24](https://github.com/shopware/shopware/security/advisories/GHSA-28fx-g7qc-7c24) | Run a local guard before Admin scripts; strip credential-key fields from legacy SDK JSON envelopes before cross-origin transfer. Preserve regular API JSON and live login objects. Add the exact script CSP hash. | Targeted serialization-boundary mitigation, **not** a complete Administration/App isolation backport. Nonstandard messaging or a different serializer/administration shell is outside the tested boundary. Trusted same-origin malicious JS or already stolen tokens are not repaired. |
+
+## Reference-based additions in 0.3.0
+
+The [SwagPlatformSecurity 1.0.39 comparison](official-plugin-comparison.md) details seven additional targeted controls and the supplied version ranges. These include state-machine entity ACL, bounded product search, generic recovery responses, channel-aware newsletter double opt in, combined cart quantities, standard SQL business-event log suppression, and separate SEO Twig callback protection. None implies complete coverage of the official plugin. App-script private Twig environments, order version deletion/cancellation, professional Flow Action SSRF, PayPal-specific handlers, bootstrap dependency replacements and server configuration remain explicit gaps.
 
 ## Explicitly not covered
 

@@ -24,6 +24,18 @@ final class TwigCallbackPass implements CompilerPassInterface
         $container->findDefinition('twig')->addMethodCall('addExtension', [new Reference(SafeCallbackExtension::class)]);
         $container->findDefinition('twig')->addMethodCall('addExtension', [new Reference('Sw64SecurityGuard.twig_sandbox')]);
 
+        // NEXT-24667: SEO uses a separate factory-created environment, not the global Twig service.
+        if ($container->has('shopware.seo_url.twig')) {
+            $seo = $container->findDefinition('shopware.seo_url.twig');
+            $seo->addMethodCall('addExtension', [new Reference(SafeCallbackExtension::class)]);
+            $seo->addMethodCall('addExtension', [new Reference('Sw64SecurityGuard.twig_sandbox')]);
+        }
+        // NEXT-24679: preserve the handler's constructor, level and formatter configuration.
+        $handler = 'Shopware\\Core\\Framework\\Log\\Monolog\\DoctrineSQLHandler';
+        if ($container->has($handler) && $container->findDefinition($handler)->getClass() === $handler) {
+            $container->findDefinition($handler)->setClass('Sw64SecurityGuard\\Logging\\PrivateBusinessEventHandler');
+        }
+
         $document = 'Shopware\\Core\\Checkout\\Document\\SalesChannel\\DocumentRoute';
         if (!$container->hasDefinition($document)) {
             $container->removeDefinition('Sw64SecurityGuard\\SalesChannel\\SafeDocumentRoute');

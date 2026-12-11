@@ -57,6 +57,18 @@
             <tag name="kernel.event_subscriber"/>
         </service>
         <service id="Sw64SecurityGuard\Subscriber\AdminBridgeSubscriber"><tag name="kernel.event_subscriber"/></service>
+        <service id="Sw64SecurityGuard\Subscriber\StateMachineAclSubscriber"><tag name="kernel.event_subscriber"/></service>
+        <service id="Sw64SecurityGuard\SalesChannel\SafeRecoveryRoute" decorates="Shopware\Core\Checkout\Customer\SalesChannel\SendPasswordRecoveryMailRoute" decoration-priority="-1000">
+            <argument type="service" id="Sw64SecurityGuard\SalesChannel\SafeRecoveryRoute.inner"/>
+        </service>
+        <service id="Sw64SecurityGuard\SalesChannel\SafeNewsletterRoute" decorates="Shopware\Core\Content\Newsletter\SalesChannel\NewsletterSubscribeRoute" decoration-priority="-1000">
+            <argument type="service" id="Sw64SecurityGuard\SalesChannel\SafeNewsletterRoute.inner"/>
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+        </service>
+        <service id="Sw64SecurityGuard\SalesChannel\BoundedProductSearch" decorates="Shopware\Core\Content\Product\SearchKeyword\ProductSearchBuilderInterface" decoration-priority="-1000">
+            <argument type="service" id="Sw64SecurityGuard\SalesChannel\BoundedProductSearch.inner"/>
+        </service>
+        <service id="Sw64SecurityGuard\Cart\CombinedQuantityValidator"><tag name="shopware.cart.validator"/></service>
         <service id="Sw64SecurityGuard\Twig\TemplateObjectPolicy"/>
         <service id="Sw64SecurityGuard.twig_sandbox" class="Twig\Extension\SandboxExtension">
             <argument type="service" id="Sw64SecurityGuard\Twig\TemplateObjectPolicy"/>
