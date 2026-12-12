@@ -41,3 +41,7 @@ Configuration lookup order is the canonical `StPiGhShopware64SecurityGuard.confi
 If rollback is required, keep maintenance enabled, deactivate/uninstall the corrected identity with `--keep-user-data`, move its directory out of `custom/plugins`, refresh missing registrations, restore the original 0.4.0 directory and refresh/install/reactivate its identity. Review configuration, clear cache and restart workers. Never leave both case variants in the plugin directory.
 
 For 0.1–0.3 `Sw64SecurityGuard` installations use the [older handover](renaming.md) with the corrected canonical name. No accounts or tokens are modified automatically, and earlier release assets/tags remain unchanged.
+
+---
+
+**Stefan Pilz · Stefan Pilz Ltd.** — Shopware updates, plugin adaptations and maintenance: [post@stefanpilz.ltd](mailto:post@stefanpilz.ltd) · [WhatsApp +49 1590 6787569](https://wa.me/4915906787569) · [stefanpilz.ltd](https://stefanpilz.ltd) · [Contact](../CONTACT.md).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 — 2026-12-12
+
+- Add Stefan Pilz Ltd. contact and Shopware-update service information at the top of both READMEs and in the plugin configuration.
+- Add public business contact/manufacturer/support metadata, a bundled contact page and contact links in supporting documentation.
+- Keep technical version-handover notes available without leading the main README with them.
+
 ## 0.4.1 — 2026-12-12
 
 - Correct the requested prefix casing to `StPiGh` in the technical identity, PHP namespace, ZIP root, repository and labels. The lowercase Composer package is unchanged.

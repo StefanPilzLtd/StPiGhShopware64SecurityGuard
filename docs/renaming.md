@@ -36,3 +36,7 @@ The new plugin reads `Sw64SecurityGuard.config.*` only when the corresponding ne
 Review/copy boolean choices before activation as described above; do not assume installer defaults preserve old choices. Old values remain a read-only fallback only where the new setting is absent. Existing internal diagnostic codes and the browser guard marker remain stable. Prior release archives/tags retain their original identities and checksums.
 
 If activation fails, keep maintenance enabled, deactivate the new identity if necessary, reactivate `Sw64SecurityGuard`, clear cache and restart workers. Never run both active versions as a workaround.
+
+---
+
+**Stefan Pilz · Stefan Pilz Ltd.** — Shopware updates, plugin adaptations and maintenance: [post@stefanpilz.ltd](mailto:post@stefanpilz.ltd) · [WhatsApp +49 1590 6787569](https://wa.me/4915906787569) · [stefanpilz.ltd](https://stefanpilz.ltd) · [Contact](../CONTACT.md).

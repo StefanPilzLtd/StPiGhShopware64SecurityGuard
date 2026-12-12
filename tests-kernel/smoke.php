@@ -176,6 +176,14 @@ try {
     ensure02($response->getStatusCode() === 200 && isset(json_decode($response->getContent(), true)['id']), 'Human full admin can still clone ordinary product');
     $response = adminHttp02('/api/_action/system-config', 'POST', ['StPiGhShopware64SecurityGuard.config.approvedWebhookIds' => ''], $adminBearer);
     ensure02($response->getStatusCode() === 204, 'Human full admin can still manage security configuration');
+    $contactSchemaResponse = adminHttp02('/api/_action/system-config/schema?domain=StPiGhShopware64SecurityGuard.config', 'GET', [], $adminBearer);
+    $contactSchema = json_decode($contactSchemaResponse->getContent(), true);
+    $provider = $contactSchema[0]['elements'][0]['config'] ?? [];
+    ensure02($contactSchemaResponse->getStatusCode() === 200 && ($provider['componentName'] ?? null) === 'sw-text-preview'
+        && strpos($provider['text'] ?? '', 'mailto:post@stefanpilz.ltd') !== false
+        && strpos($provider['text'] ?? '', 'https://wa.me/4915906787569') !== false,
+        'Actual configuration API exposes provider contact card with email and WhatsApp actions first');
+    ensure02(count($contactSchema[1]['elements'] ?? []) === 9, 'Original nine security settings remain available after provider contact card');
 
     $statePath = '/api/_action/state-machine/order/' . $orders['owner']['id'] . '/state';
     $response = adminHttp02($statePath, 'GET', [], $editorBearer);

@@ -2,7 +2,23 @@
 
 [English](README.md) · [Abdeckung und Grenzen](docs/coverage.md) · [Sicherheitsmeldungen](SECURITY.md)
 
-Eigenständiges, allgemeines Sicherheitsplugin unter MIT-Lizenz für Shopware 6.4. **Version 0.4.1 ist eine Community-Vorabversion.** Kein offizielles Shopware-Produkt.
+## Shopware-Update geplant? Sprich direkt mit Stefan Pilz.
+
+Du betreibst noch Shopware 6.4 und möchtest deinen Shop weiterentwickeln? Ich unterstütze dich bei der Bestandsaufnahme, beim Update auf eine aktuelle Shopware-Version und bei der Anpassung von Plugins, Theme und Schnittstellen. Dazu gehören die Tests der vereinbarten Shop-Abläufe und die laufende technische Betreuung.
+
+**[Shopware-Update anfragen](https://stefanpilz.ltd/shopware-freelancer/shopware-update/shopware-6-4-auf-6-7)** · **[Kontakt aufnehmen](https://stefanpilz.ltd/kontakt-stefan-pilz-php-developer)**
+
+| Stefan Pilz · Stefan Pilz Ltd. | Direkter Kontakt |
+| --- | --- |
+| E-Mail | [post@stefanpilz.ltd](mailto:post@stefanpilz.ltd) |
+| Telefon | [+49 1590 6787569](tel:+4915906787569) |
+| WhatsApp | [+49 1590 6787569](https://wa.me/4915906787569) |
+| Telegram | [+357 94 05 64 24](https://t.me/+35794056424) |
+| Website | [stefanpilz.ltd](https://stefanpilz.ltd) |
+
+Nenne mir für eine erste Einschätzung deine Shopware-Version, die Shop-URL und dein Ziel. Leistungen und Umfang stimmen wir für deinen Shop ab. [Alle Kontaktwege](CONTACT.md).
+
+Eigenständiges, allgemeines Sicherheitsplugin unter MIT-Lizenz für Shopware 6.4. **Version 0.4.2 ist eine Community-Vorabversion.** Kein offizielles Shopware-Produkt.
 
 **Das Plugin schließt nicht alle Sicherheitslücken von Shopware 6.4.** Es ergänzt gezielte Schutzmaßnahmen an Standard-Endpunkten, am Aggregationsparser, bei DAL-Schreibvorgängen und in bestimmten Twig-Filtern. Es bereinigt keinen bereits kompromittierten Shop und ersetzt weder Core-, PHP- und Bibliotheksupdates noch den Wechsel auf eine gepflegte Shopware-Version. Es werden keine neu entdeckten Schwachstellen oder vollständig behobenen CVEs beansprucht.
 
@@ -36,18 +52,10 @@ Die neun ergänzten Bereiche enthalten gezielte Korrekturen und bewusst eingesch
 
 **Vor dem Upgrade beachten:** Webhooks, Benachrichtigungen und App-Automationen benötigen eine Prüfung/Freigabe. Alte Gast-Dokumentlinks ohne angemeldeten Kontext oder zusätzliche Nachweise können 403 liefern. Bestimmte Erweiterungs-XML-Dateien werden bewusst abgewiesen. Eigene Twig-Umgebungen und Templates, die den Context verändern, brauchen eine Integration. Bestehende Konten, Dateien und Zugangsschlüssel werden nicht automatisch bereinigt.
 
-## Korrektur gegenüber 0.4.0
-
-Die richtige Schreibweise ist **StPiGh**. Für eine vorhandene `STPiGhShopware64SecurityGuard`-Installation 0.4.0 gilt die [Umstellung der Großschreibung](docs/case-correction.md). Beide Schreibweisen dürfen nicht gleichzeitig unter `custom/plugins` liegen.
-
-## Bestehende Sw64SecurityGuard-Installationen
-
-Ab 0.4.1 ändert sich die technische Plugin-Identität. Vor dem Wechsel die [Umstellungsanleitung](docs/renaming.md) lesen. Alte Einstellungen werden bei fehlendem neuem Wert weiterhin gelesen. Beide Identitäten dürfen nicht gleichzeitig aktiv sein. Die Umstellung im Wartungsmodus durchführen.
-
 ## Installation
 
 1. Backup erstellen und zunächst auf einer Staging-Kopie testen.
-2. `StPiGhShopware64SecurityGuard-0.4.1.zip` und `SHA256SUMS` aus den [Releases](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases) laden; mit `sha256sum -c SHA256SUMS` prüfen.
+2. `StPiGhShopware64SecurityGuard-0.4.2.zip` und `SHA256SUMS` aus den [Releases](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases) laden; mit `sha256sum -c SHA256SUMS` prüfen.
 3. Die Release-ZIP unter Administration → Erweiterungen → Meine Erweiterungen hochladen, installieren und aktivieren. Der PHP-/Webbenutzer braucht die normalen Shopware-Installationsrechte.
 4. Alternativ `StPiGhShopware64SecurityGuard/` aus der ZIP nach `custom/plugins/` entpacken und im Shop-Verzeichnis ausführen:
 
@@ -61,6 +69,8 @@ Ab 0.4.1 ändert sich die technische Plugin-Identität. Vor dem Wechsel die [Ums
 5. Konfiguration öffnen und Hosts, Checkout, Zahlung, Suche, Integrationen, Templates sowie Medienabläufe prüfen.
 
 Es gibt keine kontobezogenen Aktivierungsaktionen, Migrationen, Telemetrie oder externen Update-Abfragen. Das Paket enthält keine Kunden-, Vorfalls- oder Zugangsdaten. Überschreibungen desselben Parsers bzw. derselben Twig-Filter durch mehrere Plugins müssen gemeinsam getestet werden.
+
+Hinweise für ältere technische Plugin-Namen stehen gesammelt in den [technischen Versionshinweisen](docs/case-correction.md).
 
 ## Konfiguration
 

@@ -60,3 +60,7 @@ The package also contains bootstrap replacements for old Flysystem path handling
 The supplied version-specific Core/Context/ScriptExecutor/repository replacements depend on class loading order. Copying all of them would not establish safe compatibility with every 6.4 patch release, custom loader, App or payment extension. In particular, the remaining App-script, order-version, professional Flow Builder and PayPal items above stay explicit coverage gaps. Prefer compatible official patches and dependency updates. No claim is made that this community plugin replaces SwagPlatformSecurity.
 
 Shopware's [official guidance](https://developer.shopware.com/docs/guides/hosting/installation-updates/security-best-practices/security-plugin.html) recommends keeping a compatible official security plugin up to date; it also explains that a security plugin does not update Composer dependencies or extend end-of-life support.
+
+---
+
+**Stefan Pilz · Stefan Pilz Ltd.** — Shopware updates, plugin adaptations and maintenance: [post@stefanpilz.ltd](mailto:post@stefanpilz.ltd) · [WhatsApp +49 1590 6787569](https://wa.me/4915906787569) · [stefanpilz.ltd](https://stefanpilz.ltd) · [Contact](../CONTACT.md).

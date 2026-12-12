@@ -40,3 +40,7 @@ The [SwagPlatformSecurity 1.0.39 comparison](official-plugin-comparison.md) deta
 This release does not provide complete coverage for all Shopware 6.4 advisories, dependency vulnerabilities (Twig/Symfony/DBAL/PDF/image/XML libraries), arbitrary XSS, SQL injection through other paths, SSRF, authenticated RCE, arbitrary file writes, session/authentication weaknesses, cache poisoning, business logic flaws, payment extensions, exposed backups, webserver/PHP/OS issues or compromised administrator credentials. It does not remove malware or restore trust in a breached server.
 
 Use [Shopware's published advisories](https://github.com/shopware/shopware/security/advisories) and the [official security-plugin guidance](https://developer.shopware.com/docs/guides/hosting/installation-updates/security-best-practices/security-plugin.html) to assess updates. Passing this project's tests is not a security certification or approval for public production use.
+
+---
+
+**Stefan Pilz · Stefan Pilz Ltd.** — Shopware updates, plugin adaptations and maintenance: [post@stefanpilz.ltd](mailto:post@stefanpilz.ltd) · [WhatsApp +49 1590 6787569](https://wa.me/4915906787569) · [stefanpilz.ltd](https://stefanpilz.ltd) · [Contact](../CONTACT.md).

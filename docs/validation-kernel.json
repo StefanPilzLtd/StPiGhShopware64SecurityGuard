@@ -112,6 +112,14 @@
       "passed": true
     },
     {
+      "check": "Actual configuration API exposes provider contact card with email and WhatsApp actions first",
+      "passed": true
+    },
+    {
+      "check": "Original nine security settings remain available after provider contact card",
+      "passed": true
+    },
+    {
       "check": "Restricted OAuth user cannot read order transitions without order read privilege",
       "passed": true
     },

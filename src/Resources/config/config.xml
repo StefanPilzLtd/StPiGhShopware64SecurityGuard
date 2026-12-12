@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/v6.4.20.2/src/Core/System/SystemConfig/Schema/config.xsd">
   <card>
+    <title>Shopware updates · Stefan Pilz</title>
+    <title lang="de-DE">Shopware-Updates · Stefan Pilz</title>
+    <component name="sw-text-preview">
+      <name>providerContact</name>
+      <text><![CDATA[<p><strong>Stefan Pilz · Stefan Pilz Ltd.</strong></p><p>Ich unterstütze dich beim Update deines Shopware-6.4-Shops, bei Plugin-Anpassungen und der laufenden Wartung.</p><p>Shopware updates, plugin adaptations and maintenance – directly with Stefan Pilz.</p><br/><p><a class="sw-button sw-button--primary" style="background:#176199;border-color:#176199;color:#fff" href="https://stefanpilz.ltd/shopware-freelancer/shopware-update/shopware-6-4-auf-6-7" target="_blank" rel="noopener noreferrer"><span class="sw-button__content">Shopware-Update / Upgrade</span></a></p><br/><p><a style="color:#176199" href="mailto:post@stefanpilz.ltd">post@stefanpilz.ltd</a></p><p><a style="color:#176199" href="https://wa.me/4915906787569" target="_blank" rel="noopener noreferrer">WhatsApp: +49 1590 6787569</a> · <a style="color:#176199" href="tel:+4915906787569">Anrufen / Call</a></p><p><a style="color:#176199" href="https://stefanpilz.ltd" target="_blank" rel="noopener noreferrer">stefanpilz.ltd</a> · <a style="color:#176199" href="https://t.me/+35794056424" target="_blank" rel="noopener noreferrer">Telegram: +357 94 05 64 24</a></p>]]></text>
+      <maximumLength>10000</maximumLength>
+      <maximumNewLines>0</maximumNewLines>
+    </component>
+  </card>
+  <card>
     <title>Security guard</title>
     <title lang="de-DE">Sicherheitsregeln</title>
     <input-field type="bool">

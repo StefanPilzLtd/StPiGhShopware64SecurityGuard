@@ -2,7 +2,23 @@
 
 [Deutsch](README.de.md) · [Coverage and limits](docs/coverage.md) · [Security reports](SECURITY.md)
 
-Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Community preview: **0.4.1**. Not affiliated with or endorsed by Shopware.
+## Planning a Shopware update? Talk directly to Stefan Pilz.
+
+Still running Shopware 6.4? I help you assess the existing shop, update to a current Shopware version and adapt plugins, themes and integrations. We agree the scope and the shop workflows to test, with ongoing technical maintenance available.
+
+**[Discuss your Shopware update](https://stefanpilz.ltd/en/shopware-freelancer/shopware-update/shopware-6-4-to-6-7)** · **[Contact Stefan](https://stefanpilz.ltd/en/contact-stefan-pilz-php-developer)**
+
+| Stefan Pilz · Stefan Pilz Ltd. | Direct contact |
+| --- | --- |
+| Email | [post@stefanpilz.ltd](mailto:post@stefanpilz.ltd) |
+| Phone | [+49 1590 6787569](tel:+4915906787569) |
+| WhatsApp | [+49 1590 6787569](https://wa.me/4915906787569) |
+| Telegram | [+357 94 05 64 24](https://t.me/+35794056424) |
+| Website | [stefanpilz.ltd](https://stefanpilz.ltd/en/) |
+
+For an initial assessment, tell me your Shopware version, shop URL and what you want to achieve. We agree commercial services and scope for your shop. [All contact options](CONTACT.md).
+
+Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Community preview: **0.4.2**. Not affiliated with or endorsed by Shopware.
 
 **This does not make Shopware 6.4 fully secure.** It does not backport all upstream fixes, repair compromised shops, patch PHP/dependencies, or replace an upgrade. No new vulnerability discovery or complete CVE remediation is claimed. Use a maintained Shopware/PHP stack as the long-term solution.
 
@@ -43,17 +59,9 @@ Targets Shopware `>=6.4.0.0 <6.5.0.0`, with PHP `>=7.4.3` subject to **your exac
 
 See [validation](docs/validation.md) for tested versions and what was actually checked. This preview has no certification, independent audit or production compatibility guarantee. Test checkout, payment, search, integrations, templates and media workflows on a staging copy first.
 
-## Correction from 0.4.0
-
-The canonical spelling is **StPiGh**. For an existing `STPiGhShopware64SecurityGuard` 0.4.0 installation, follow the [case-only handover](docs/case-correction.md). Do not keep both case variants in `custom/plugins`.
-
-## Existing Sw64SecurityGuard installations
-
-0.4.1 changes the technical identity. Read the [handover instructions](docs/renaming.md) before uploading/activating it. Old settings are read as a fallback; do not activate both identities. Perform the handover in maintenance.
-
 ## Install
 
-1. Back up files/database and test on staging. Obtain `StPiGhShopware64SecurityGuard-0.4.1.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases). The release upload ZIP differs from GitHub's automatic source archive.
+1. Back up files/database and test on staging. Obtain `StPiGhShopware64SecurityGuard-0.4.2.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases). The release upload ZIP differs from GitHub's automatic source archive.
 2. Verify the archive:
 
    ```sh
@@ -73,6 +81,8 @@ The canonical spelling is **StPiGh**. For an existing `STPiGhShopware64SecurityG
 5. Open the plugin configuration. Verify the recovery hosts and application workflows before exposing the deployment to traffic.
 
 There are no activation-time account changes, migrations, remote update checks or telemetry. No customer data, incident material, domain list or credentials ship with the plugin. Do not combine callback/parser overrides from multiple security plugins without testing their registration order.
+
+Notes for earlier technical plugin names are available in the [technical version notes](docs/case-correction.md).
 
 ## Configuration
 
