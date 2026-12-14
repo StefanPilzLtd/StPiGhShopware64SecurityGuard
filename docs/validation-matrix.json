@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "production": false,
   "matrix": [
     {
@@ -9,7 +9,8 @@
       "assertions": 312,
       "failures": 0,
       "errors": 0,
-      "skipped": 2
+      "skipped": 2,
+      "date": "2026-12-12"
     },
     {
       "core": "6.4.16.0",
@@ -18,7 +19,8 @@
       "assertions": 315,
       "failures": 0,
       "errors": 0,
-      "skipped": 0
+      "skipped": 0,
+      "date": "2026-12-12"
     },
     {
       "core": "6.4.20.2",
@@ -27,7 +29,8 @@
       "assertions": 315,
       "failures": 0,
       "errors": 0,
-      "skipped": 0
+      "skipped": 0,
+      "date": "2026-12-12"
     },
     {
       "core": "6.4.16.0",
@@ -36,7 +39,81 @@
       "assertions": 315,
       "failures": 0,
       "errors": 0,
-      "skipped": 0
+      "skipped": 0,
+      "date": "2026-12-12"
+    },
+    {
+      "core": "6.4.16.0",
+      "php": "8.0.30",
+      "tests": 194,
+      "assertions": 315,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "date": "2026-12-13"
+    },
+    {
+      "core": "6.4.20.2",
+      "php": "8.0.30",
+      "tests": 194,
+      "assertions": 315,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "date": "2026-12-13"
     }
-  ]
+  ],
+  "supplemental_local_checks": {
+    "date": "2026-12-13",
+    "php80_syntax_files": 53,
+    "frontend": {
+      "environment": {
+        "shopware": "6.4.16.0",
+        "php": "8.0.30",
+        "guard": "0.4.2",
+        "paypal_extension": "6.5.0",
+        "theme": "Standard Storefront",
+        "mail_delivery": "disabled"
+      },
+      "final_flow_evidence_passed": true,
+      "paypal_real_sandbox": false,
+      "paypal_transport": "Local synthetic REST responses and local provider approval. Actual plugin payment handler and webhook controller.",
+      "expected_browser_errors": "PayPal SDK requests intentionally aborted; Failed to fetch. SDK/Express/SPB/3DS not validated.",
+      "viewports": [
+        1920,
+        1440,
+        1024,
+        390
+      ],
+      "horizontal_overflow": false,
+      "screenshots_actually_inspected": true,
+      "synthetic_order_count": 12,
+      "transaction_count": 13,
+      "webhook": {
+        "amount_matches_order": true,
+        "amount": {
+          "currency_code": "EUR",
+          "value": "19.90"
+        },
+        "case": "paypal-incoming-webhook-local",
+        "before": "unconfirmed",
+        "after": "paid",
+        "invalid_token_http": 400,
+        "valid_http": 200,
+        "passed": true,
+        "external_delivery_tested": false,
+        "transport": "local HTTP to real PayPal controller/handler with synthetic payload"
+      },
+      "guard_zip_unchanged": true,
+      "guard_zip_sha256": "b072725371bf2bdb17d4ef72e228c12e45f9321750887007bfffb02a077303ef",
+      "cleanup_completed": true
+    },
+    "automation_notes": [
+      "Early navigation waits were corrected and the guest flow repeated successfully.",
+      "The invoice payment update correctly uses an existing-order success message.",
+      "One browser attempt stopped during intermediate navigation and is not counted as a completed purchase; its exact-path recheck passed.",
+      "The first synthetic webhook used a fixed amount; the final repeat took the actual order total and checked equality."
+    ],
+    "evidence_scope": "Summary of supplemental local runs, not a hosted CI run or provider certification. No raw customer data, session cookies or credentials are published."
+  }
 }

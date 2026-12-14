@@ -1,6 +1,83 @@
-# StPiGh Shopware 6.4 Security Guard
+# Shopware 6.4 security plugin – free Security Guard
 
-[Deutsch](README.de.md) · [Coverage and limits](docs/coverage.md) · [Security reports](SECURITY.md)
+**[Deutsch: Anleitung für Shopbetreiber](README.de.md)** · [Download ZIP](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases/tag/v0.4.2) · [Install](#install) · [Test results](docs/validation.md) · [Security reports](SECURITY.md)
+
+**StPiGh Shopware 6.4 Security Guard** is a free, open-source security plugin for shops still running Shopware 6.4. It adds checks around selected account changes, order access, payment initiation, file uploads and API requests while you plan an upgrade to a maintained shop platform.
+
+**Version 0.4.2 is a community preview.** It does not close every security gap, clean an already compromised shop or replace Shopware and PHP updates. It is an independent project by Stefan Pilz Ltd., not an official Shopware product.
+
+| Before you install | What to know |
+| --- | --- |
+| Shopware version | Target range: 6.4.0.0 up to, but not including, 6.5.0.0. Test your exact patch version and extensions. |
+| PHP | Minimum declared requirement: 7.4.3, within your core version's supported PHP range. Additional regression checks passed on PHP 8.0.30; details below. |
+| Cost | Plugin code is free under the MIT license. Installation help, adaptations and maintenance are separately agreed services. |
+| First step | Use a staging copy: a separate test copy of your shop with its own database and sandbox payment settings. |
+
+## What does the plugin help protect?
+
+- **Orders and payments:** checks whether an order belongs to the customer and sales channel before standard payment initiation or document downloads.
+- **Administration access:** restricts security-sensitive account, permission and configuration changes to human administrators. Some actions require full administrator rights.
+- **Uploads and extension packages:** rejects selected active file types, URL-based media imports and problematic XML/ZIP packages at standard entry points.
+- **Shop requests and templates:** rejects selected malformed or sensitive API queries and restricts dangerous template callbacks.
+
+The [technical protection list](#what-it-does) and [coverage matrix](docs/coverage.md) explain exactly which entry points are covered. These measures do not inspect every installed extension or existing file.
+
+## What could change in my shop?
+
+Check these workflows on staging before using the plugin in production:
+
+| Workflow | What needs attention |
+| --- | --- |
+| ERP notifications, apps and automation | Outgoing standard Shopware webhooks are suppressed until reviewed IDs are configured in `approvedWebhookIds`. Incoming payment notifications are a separate route. |
+| Media imports and product images | URL imports and uploads such as SVG/XML are blocked by default. Existing files are not scanned or removed. |
+| Integrations and restricted admin accounts | Certain configuration and extension changes now require a human full administrator. Automated writes can be denied. |
+| Headless storefronts, search and filters | Clients that explicitly request API aggregations or associations may need adjustments. |
+| Guest order links and custom checkout | A missing customer context can require the correct guest link, email and billing postcode. Test payment retries and document downloads too. |
+
+## Install
+
+1. Back up files/database and test on staging. Obtain `StPiGhShopware64SecurityGuard-0.4.2.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases). The release upload ZIP differs from GitHub's automatic source archive.
+2. Verify the archive:
+
+   ```sh
+   sha256sum -c SHA256SUMS
+   ```
+
+3. Upload the ZIP through Administration → Extensions → My extensions, then install and activate. The web/PHP user needs the normal Shopware installation permissions.
+4. Alternatively extract its `StPiGhShopware64SecurityGuard/` directory into `custom/plugins/` and run, using the shop's usual deployment user:
+
+   ```sh
+   php bin/console plugin:refresh
+   php bin/console plugin:install --activate StPiGhShopware64SecurityGuard
+   php bin/console cache:clear
+   php bin/console messenger:stop-workers
+   ```
+
+5. **Open the plugin configuration and approve required outgoing webhooks.** Verify recovery hosts and shop workflows before exposing the deployment to traffic. See [configuration](#configuration) for the defaults.
+
+There are no activation-time account changes, migrations, remote update checks or telemetry. No customer data, incident material, domain list or credentials ship with the plugin. Do not combine callback/parser overrides from multiple security plugins without testing their registration order.
+
+Notes for earlier technical plugin names are available in the [technical version notes](docs/case-correction.md).
+
+## Questions from shop owners
+
+### Does it work with PHP 8.0?
+
+The plugin regression suite passed on **PHP 8.0.30 with Shopware 6.4.16.0 and 6.4.20.2** on 13 December 2026: 194 tests and 315 assertions per version, with no failures, errors or skips. A separate local full-shop frontend test used Shopware 6.4.16.0 and PHP 8.0.30. This does not certify every 6.4/PHP combination or change upstream PHP support. See [the recorded environments and limits](docs/validation.md#supplemental-local-checks--2026-12-13).
+
+### Can it affect PayPal or another payment provider?
+
+Yes: the guard checks order ownership before standard payment initiation. The local frontend tests covered customer and guest checkout, payment redirects, cancellation, failure and switching an existing PayPal order to invoice payment. They also exercised **SwagPayPal 6.5.0**, the actual PayPal extension version, with **local simulated API responses and approval**. The real incoming webhook route changed a test transaction from unconfirmed to paid.
+
+**No real PayPal sandbox or live payment was used.** External SDK requests were deliberately blocked and produced expected `Failed to fetch` browser errors. Express Checkout, Smart Payment Buttons, card/3-D-Secure and your own theme and extensions remain untested. Run those scenarios with sandbox credentials on your staging copy before deployment; never place payment credentials in public issues.
+
+### What if the shop has already been hacked?
+
+This plugin does not remove malware, unwanted accounts or stolen credentials. Investigate and clean the affected environment separately, rotate compromised access and plan the necessary platform updates. Installing the guard alone is not evidence that the shop is clean.
+
+### What should I test after activation?
+
+Place a customer order and a guest order, check each payment method and its return path, cancel and retry a payment, open an order document, and test search, media imports and the integrations you actually use. Confirm that required outgoing webhooks are approved. If a workflow fails, use the staging copy to compare behaviour with the guard deactivated; clear the cache and restart long-running workers after a change. Some protections cannot be disabled individually. Have the responsible developer review the cause before deploying.
 
 ## Planning a Shopware update? Talk directly to Stefan Pilz.
 
@@ -17,6 +94,8 @@ Still running Shopware 6.4? I help you assess the existing shop, update to a cur
 | Website | [stefanpilz.ltd](https://stefanpilz.ltd/en/) |
 
 For an initial assessment, tell me your Shopware version, shop URL and what you want to achieve. We agree commercial services and scope for your shop. [All contact options](CONTACT.md).
+
+## Technical details and protection boundaries
 
 Independent, MIT-licensed plugin with **targeted, configurable mitigations for legacy Shopware 6.4**. Community preview: **0.4.2**. Not affiliated with or endorsed by Shopware.
 
@@ -58,31 +137,6 @@ The new release addresses nine additional advisory areas with a mixture of targe
 Targets Shopware `>=6.4.0.0 <6.5.0.0`, with PHP `>=7.4.3` subject to **your exact Shopware version's PHP requirements**. A successful plugin test on a newer PHP version is not a recommendation to run that PHP version with an unsupported core.
 
 See [validation](docs/validation.md) for tested versions and what was actually checked. This preview has no certification, independent audit or production compatibility guarantee. Test checkout, payment, search, integrations, templates and media workflows on a staging copy first.
-
-## Install
-
-1. Back up files/database and test on staging. Obtain `StPiGhShopware64SecurityGuard-0.4.2.zip` and `SHA256SUMS` from [Releases](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases). The release upload ZIP differs from GitHub's automatic source archive.
-2. Verify the archive:
-
-   ```sh
-   sha256sum -c SHA256SUMS
-   ```
-
-3. Upload the ZIP through Administration → Extensions → My extensions, then install and activate. The web/PHP user needs the normal Shopware installation permissions.
-4. Alternatively extract its `StPiGhShopware64SecurityGuard/` directory into `custom/plugins/` and run, using the shop's usual deployment user:
-
-   ```sh
-   php bin/console plugin:refresh
-   php bin/console plugin:install --activate StPiGhShopware64SecurityGuard
-   php bin/console cache:clear
-   php bin/console messenger:stop-workers
-   ```
-
-5. Open the plugin configuration. Verify the recovery hosts and application workflows before exposing the deployment to traffic.
-
-There are no activation-time account changes, migrations, remote update checks or telemetry. No customer data, incident material, domain list or credentials ship with the plugin. Do not combine callback/parser overrides from multiple security plugins without testing their registration order.
-
-Notes for earlier technical plugin names are available in the [technical version notes](docs/case-correction.md).
 
 ## Configuration
 

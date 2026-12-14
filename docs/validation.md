@@ -31,9 +31,51 @@ The Node regression checks SDK-envelope filtering, nested credential keys, prese
 
 The hosted workflow contains five core/PHP regression jobs, a Chromium bridge/CSP job and a fresh full-platform kernel job. Consult the run for the specific commit for hosted outcomes. PHP 8.3 is an extra plugin regression environment, not evidence that upstream supports that PHP/core combination.
 
+## Supplemental local checks — 2026-12-13
+
+These runs took place after the 0.4.2 release, against unchanged guard code and the previously delivered archive. They are supplemental local evidence, separate from the earlier hosted workflow. The [machine-readable record](validation-matrix.json) now includes the PHP 8.0 rows and a sanitized frontend summary. Full raw browser state, private fixture configuration and incident material are not published.
+
+### PHP 8.0 regression
+
+| Core | PHP | Tests | Assertions | Failures / errors / skips |
+| --- | --- | --- | --- | --- |
+| 6.4.16.0 | 8.0.30 | 194 | 315 | 0 / 0 / 0 |
+| 6.4.20.2 | 8.0.30 | 194 | 315 | 0 / 0 / 0 |
+
+All 53 PHP source/test/kernel-script files also passed PHP 8.0 syntax checks. The core's real PluginExtractor installed and replaced the upload archive in the regression fixture. This matrix alone was not a full kernel boot under PHP 8.0; the separate frontend run below supplied that evidence for **6.4.16.0 only**. Neither test extends the PHP versions officially supported by a particular core release.
+
+### Full-shop frontend and payment checks
+
+The isolated shop ran **Shopware 6.4.16.0, PHP 8.0.30 and guard 0.4.2**, with the original standard Storefront JavaScript and compiled theme. Chromium/Playwright operated product pages, the cart, customer login or guest registration, payment selection, terms acceptance and order submission. Database checks confirmed order/customer identity, totals and payment states. Mail delivery was disabled; every customer and order was synthetic.
+
+| Scenario | Observed result |
+| --- | --- |
+| Customer and guest invoice checkout | Order finish page; correct guest flag; transaction remains open as expected for invoice payment |
+| Customer and guest async redirect payment | Local provider reached; successful return; transaction paid |
+| Async cancellation and failure | Return to payment editing with the appropriate message; cancelled or failed state respectively |
+| Actual SwagPayPal 6.5.0 extension: customer and guest | Local Create/Get/Capture responses, local approval, return to order finish and paid transaction |
+| PayPal cancellation | Payment-editing page and cancelled transaction |
+| Change cancelled PayPal order to invoice | Existing order updated; invoice shown; new open transaction |
+| PayPal capture pending | Order finish page; transaction initially unconfirmed |
+| Incoming PayPal webhook | Actual plugin controller/handler reached locally: invalid token HTTP 400, valid token HTTP 200; matching 19.90 EUR amount; unconfirmed → paid |
+
+**The PayPal REST transport and provider approval were simulated locally.** No real sandbox login, live payment or external webhook delivery took place. External browser requests were blocked, including PayPal SDK loads, which produced expected `Failed to fetch` errors. Express Checkout, Smart Payment Buttons, card/3-D-Secure and the external SDK remain unvalidated. There were no local HTTP errors of status 400 or above in the completed PayPal browser flows; the separate invalid-token webhook check intentionally returned 400. There was no monetary transfer.
+
+The default outgoing Shopware-webhook approval list remained empty. The incoming PayPal route still processed its test event, demonstrating the distinction between those paths in this fixture. This is not a test of authentic provider delivery or end-to-end PayPal authentication.
+
+The fixture generated 12 orders and 13 transactions across successful, cancelled, failed and interrupted attempts. One browser attempt stopped before provider approval during intermediate navigation; it is not counted as a completed purchase. Rechecks used explicit destination waits. The payment-update assertion was corrected to expect the existing-order success wording. A first webhook used a fixed fixture amount; the final repeat used the order total and asserted equality. Existing customer carts sometimes contained two 19.90 EUR units; those totals were 39.80 EUR and the mock API used the actual submitted amount.
+
+Checkout full-page and payment-detail screenshots were actually inspected at widths 1920, 1440, 1024 and 390 pixels. No horizontal overflow was observed. This was the standard theme with a placeholder product image, not a client theme or a complete accessibility audit. The temporary containers, database volume, networks, runtime, test keys and saved browser sessions were removed after retaining sanitized evidence locally. The supplemental frontend harness and screenshots are not included in this repository; these are recorded local results, not a new reproducible hosted browser suite.
+
+The fixed release ZIP remains unchanged:
+
+`StPiGhShopware64SecurityGuard-0.4.2.zip` — SHA-256 `b072725371bf2bdb17d4ef72e228c12e45f9321750887007bfffb02a077303ef`.
+
+Documentation on the main branch includes these later findings. The already published v0.4.2 ZIP and tag retain their original documentation and checksum.
+
 ## Remaining limits
 
-No live payment provider, real customer data, production deployment, complete browser checkout or independent penetration test was used. Full end-to-end testing on every 6.4 patch release, every guest-document UX and every third-party extension remains outstanding. Test dependencies are intentionally old and may carry known vulnerabilities; fixture projects must never be exposed as live shops. See [coverage and operational restrictions](coverage.md).
+No live payment provider, real customer data, production deployment or independent penetration test was used. The supplemental local browser checkout above used a standard theme and synthetic payment responses; it does not establish third-party or live-provider compatibility. Full end-to-end testing on every 6.4 patch release, every guest-document UX and every third-party extension remains outstanding. Test dependencies are intentionally old and may carry known vulnerabilities; fixture projects must never be exposed as live shops. See [coverage and operational restrictions](coverage.md).
 
 ## 0.4.1 reference-adaptation checks
 

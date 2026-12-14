@@ -1,6 +1,78 @@
-# StPiGh Shopware 6.4 Security Guard
+# Shopware 6.4 Sicherheitsplugin – kostenloser Security Guard
 
-[English](README.md) · [Abdeckung und Grenzen](docs/coverage.md) · [Sicherheitsmeldungen](SECURITY.md)
+[English](README.md) · **[Plugin-ZIP herunterladen](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases/tag/v0.4.2)** · [Installation](#installation) · [Testergebnisse](docs/validation.md) · [Sicherheitsmeldungen](SECURITY.md)
+
+**StPiGh Shopware 6.4 Security Guard** ist ein kostenloses Open-Source-Sicherheitsplugin für Shops, die noch mit Shopware 6.4 laufen. Es ergänzt Prüfungen bei ausgewählten Kontoänderungen, Bestellzugriffen, Zahlungsstarts, Datei-Uploads und API-Anfragen, während du das Update auf eine gepflegte Shop-Version vorbereitest.
+
+**Version 0.4.2 ist eine Community-Vorabversion.** Sie schließt nicht alle Sicherheitslücken, bereinigt keinen bereits gehackten Shop und ersetzt keine Shopware- oder PHP-Updates. Das Projekt stammt von Stefan Pilz Ltd. und ist kein offizielles Shopware-Produkt.
+
+| Vor der Installation | Das solltest du wissen |
+| --- | --- |
+| Shopware-Version | Zielbereich: 6.4.0.0 bis vor 6.5.0.0. Deine konkrete Patch-Version und die installierten Erweiterungen müssen gemeinsam getestet werden. |
+| PHP | Deklarierte Mindestversion: 7.4.3, innerhalb der PHP-Unterstützung deiner Shopware-Version. Zusätzliche Regressionstests mit PHP 8.0.30 sind bestanden; Einzelheiten unten. |
+| Kosten | Der Plugin-Code ist unter MIT-Lizenz kostenlos. Unterstützung bei Installation, Anpassungen und Wartung wird separat vereinbart. |
+| Erster Schritt | Auf Staging testen: einer getrennten Testkopie deines Shops mit eigener Datenbank und Sandbox-Einstellungen für Zahlungen. |
+
+## Wobei hilft das Sicherheitsplugin?
+
+- **Bestellungen und Zahlungen:** Vor dem normalen Zahlungsstart oder Dokumentdownload wird geprüft, ob die Bestellung zum Kunden und Verkaufskanal gehört.
+- **Zugriffe auf die Administration:** Sicherheitsrelevante Änderungen an Konten, Rechten und Einstellungen werden auf menschliche Administratoren beschränkt. Bestimmte Aktionen benötigen volle Administratorrechte.
+- **Dateien und Erweiterungen:** Ausgewählte aktive Dateitypen, Medienimporte per URL und problematische XML-/ZIP-Pakete werden an den Standard-Eingängen abgewiesen.
+- **Shop-Anfragen und Templates:** Ausgewählte fehlerhafte oder sensible API-Abfragen und gefährliche Template-Callbacks werden eingeschränkt.
+
+Die [technischen Schutzfunktionen](#schutzfunktionen) und die [Abdeckungsmatrix](docs/coverage.md) beschreiben die genauen Grenzen. Das Plugin untersucht nicht jede installierte Erweiterung oder vorhandene Datei.
+
+## Was kann sich im Shop verändern?
+
+Prüfe diese Abläufe auf der Testkopie, bevor du den Guard produktiv einsetzt:
+
+| Shop-Ablauf | Was zu beachten ist |
+| --- | --- |
+| Warenwirtschaft, Apps und Automationen | Ausgehende Standard-Shopware-Webhooks sind gesperrt, bis geprüfte IDs in `approvedWebhookIds` freigegeben sind. Eingehende Zahlungsbestätigungen verwenden einen anderen Weg. |
+| Medienimporte und Produktbilder | URL-Importe und Uploads etwa von SVG/XML sind standardmäßig gesperrt. Vorhandene Dateien werden weder untersucht noch gelöscht. |
+| Schnittstellen und eingeschränkte Admin-Konten | Bestimmte Konfigurations- und Erweiterungsänderungen brauchen einen menschlichen Volladministrator. Automatische Schreibzugriffe können abgewiesen werden. |
+| Headless-Shops, Suche und Filter | Eigene Frontends, die zusätzliche API-Auswertungen oder verknüpfte Daten ausdrücklich anfordern, benötigen gegebenenfalls Anpassungen. |
+| Gast-Bestelllinks und angepasste Kasse | Ohne passenden Kundenkontext können der korrekte Gastlink, die E-Mail und die Rechnungs-Postleitzahl nötig sein. Auch Zahlungswiederholung und Dokumentdownload testen. |
+
+## Installation
+
+1. Backup erstellen und zunächst auf einer Staging-Kopie testen.
+2. `StPiGhShopware64SecurityGuard-0.4.2.zip` und `SHA256SUMS` aus den [Releases](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases) laden. Verwende die angehängte Plugin-ZIP, nicht GitHubs automatisch erzeugtes „Source code“-Archiv; mit `sha256sum -c SHA256SUMS` prüfen.
+3. Die Release-ZIP unter Administration → Erweiterungen → Meine Erweiterungen hochladen, installieren und aktivieren. Der PHP-/Webbenutzer braucht die normalen Shopware-Installationsrechte.
+4. Alternativ `StPiGhShopware64SecurityGuard/` aus der ZIP nach `custom/plugins/` entpacken und im Shop-Verzeichnis ausführen:
+
+   ```sh
+   php bin/console plugin:refresh
+   php bin/console plugin:install --activate StPiGhShopware64SecurityGuard
+   php bin/console cache:clear
+   php bin/console messenger:stop-workers
+   ```
+
+5. **Konfiguration öffnen und benötigte ausgehende Webhooks freigeben.** Danach Hosts, Checkout, Zahlung, Suche, Integrationen, Templates sowie Medienabläufe prüfen. Die [Konfiguration](#konfiguration) erklärt die Vorgaben.
+
+Es gibt keine kontobezogenen Aktivierungsaktionen, Migrationen, Telemetrie oder externen Update-Abfragen. Das Paket enthält keine Kunden-, Vorfalls- oder Zugangsdaten. Überschreibungen desselben Parsers bzw. derselben Twig-Filter durch mehrere Plugins müssen gemeinsam getestet werden.
+
+Hinweise für ältere technische Plugin-Namen stehen gesammelt in den [technischen Versionshinweisen](docs/case-correction.md).
+
+## Häufige Fragen von Shopbetreibern
+
+### Läuft das Plugin mit PHP 8.0?
+
+Die Regressionstests des Plugins wurden am 13. Dezember 2026 mit **PHP 8.0.30 sowie Shopware 6.4.16.0 und 6.4.20.2** bestanden: je 194 Tests und 315 Assertions, ohne Fehler oder übersprungene Tests. Ein separater lokaler Frontendtest mit vollständiger Shop-Installation lief unter Shopware 6.4.16.0 und PHP 8.0.30. Das bestätigt nicht jede 6.4-/PHP-Kombination und erweitert nicht die PHP-Unterstützung des Herstellers. Die [Testdokumentation](docs/validation.md#supplemental-local-checks--2026-12-13) nennt Umgebungen und Grenzen.
+
+### Kann das Plugin PayPal oder andere Zahlungen beeinflussen?
+
+Ja: Der Guard prüft vor dem normalen Zahlungsstart die Bestellzugehörigkeit. Im lokalen Frontendtest wurden Kunden- und Gastkäufe, Zahlungsweiterleitung, Abbruch, Fehlerbehandlung und der Wechsel einer bestehenden PayPal-Bestellung auf Rechnung geprüft. Zusätzlich lief die echte PayPal-Erweiterung **SwagPayPal 6.5.0** mit **lokal simulierten API-Antworten und Zahlungsbestätigung**. Die Versionsnummer 6.5.0 gehört zur PayPal-Erweiterung. Die echte eingehende Webhook-Route setzte eine Testzahlung von unbestätigt auf bezahlt.
+
+**Es gab keine echte PayPal-Sandbox-Zahlung und keinen Geldfluss.** Externe SDK-Aufrufe waren bewusst gesperrt und erzeugten erwartete Browserfehler `Failed to fetch`. Express Checkout, Smart Payment Buttons, Kreditkarte/3-D-Secure sowie dein eigenes Theme und weitere Plugins sind damit noch nicht geprüft. Teste diese Varianten mit Sandbox-Zugängen auf der Testkopie. Zugangsdaten gehören nicht in öffentliche Issues.
+
+### Hilft das auch, wenn mein Shop schon gehackt wurde?
+
+Das Plugin entfernt keine Schadsoftware, unerwünschten Konten oder gestohlenen Zugangsdaten. Ein betroffener Shop muss separat untersucht und bereinigt werden; kompromittierte Zugänge müssen ersetzt und die nötigen Plattformupdates geplant werden. Die Installation des Guards allein belegt keine erfolgreiche Bereinigung.
+
+### Was soll ich nach dem Aktivieren prüfen?
+
+Führe eine Kunden- und eine Gastbestellung durch, teste jede verwendete Zahlungsart mit Rückkehr zum Shop, brich eine Zahlung ab und wiederhole sie. Öffne ein Bestelldokument und prüfe Suche, Medienimporte sowie deine tatsächlichen Schnittstellen. Benötigte ausgehende Webhooks müssen freigegeben sein. Scheitert ein Ablauf, vergleiche ihn auf Staging mit deaktiviertem Guard; leere nach Änderungen den Cache und starte lang laufende Worker neu. Einzelne Schutzregeln sind nicht abschaltbar. Lass die Ursache vor der Übernahme in den Live-Shop durch den zuständigen Entwickler prüfen.
 
 ## Shopware-Update geplant? Sprich direkt mit Stefan Pilz.
 
@@ -17,6 +89,8 @@ Du betreibst noch Shopware 6.4 und möchtest deinen Shop weiterentwickeln? Ich u
 | Website | [stefanpilz.ltd](https://stefanpilz.ltd) |
 
 Nenne mir für eine erste Einschätzung deine Shopware-Version, die Shop-URL und dein Ziel. Leistungen und Umfang stimmen wir für deinen Shop ab. [Alle Kontaktwege](CONTACT.md).
+
+## Technische Details und Schutzgrenzen
 
 Eigenständiges, allgemeines Sicherheitsplugin unter MIT-Lizenz für Shopware 6.4. **Version 0.4.2 ist eine Community-Vorabversion.** Kein offizielles Shopware-Produkt.
 
@@ -51,26 +125,6 @@ Die neun ergänzten Bereiche enthalten gezielte Korrekturen und bewusst eingesch
 - Ein lokales Skript entfernt Admin-Anmeldetokens aus SDK-Nachrichten vor der Übertragung an andere Origins. Es läuft vor dem Admin-Code, mit passendem CSP-Hash und ohne externen Download oder Asset-Build.
 
 **Vor dem Upgrade beachten:** Webhooks, Benachrichtigungen und App-Automationen benötigen eine Prüfung/Freigabe. Alte Gast-Dokumentlinks ohne angemeldeten Kontext oder zusätzliche Nachweise können 403 liefern. Bestimmte Erweiterungs-XML-Dateien werden bewusst abgewiesen. Eigene Twig-Umgebungen und Templates, die den Context verändern, brauchen eine Integration. Bestehende Konten, Dateien und Zugangsschlüssel werden nicht automatisch bereinigt.
-
-## Installation
-
-1. Backup erstellen und zunächst auf einer Staging-Kopie testen.
-2. `StPiGhShopware64SecurityGuard-0.4.2.zip` und `SHA256SUMS` aus den [Releases](https://github.com/StefanPilzLtd/StPiGhShopware64SecurityGuard/releases) laden; mit `sha256sum -c SHA256SUMS` prüfen.
-3. Die Release-ZIP unter Administration → Erweiterungen → Meine Erweiterungen hochladen, installieren und aktivieren. Der PHP-/Webbenutzer braucht die normalen Shopware-Installationsrechte.
-4. Alternativ `StPiGhShopware64SecurityGuard/` aus der ZIP nach `custom/plugins/` entpacken und im Shop-Verzeichnis ausführen:
-
-   ```sh
-   php bin/console plugin:refresh
-   php bin/console plugin:install --activate StPiGhShopware64SecurityGuard
-   php bin/console cache:clear
-   php bin/console messenger:stop-workers
-   ```
-
-5. Konfiguration öffnen und Hosts, Checkout, Zahlung, Suche, Integrationen, Templates sowie Medienabläufe prüfen.
-
-Es gibt keine kontobezogenen Aktivierungsaktionen, Migrationen, Telemetrie oder externen Update-Abfragen. Das Paket enthält keine Kunden-, Vorfalls- oder Zugangsdaten. Überschreibungen desselben Parsers bzw. derselben Twig-Filter durch mehrere Plugins müssen gemeinsam getestet werden.
-
-Hinweise für ältere technische Plugin-Namen stehen gesammelt in den [technischen Versionshinweisen](docs/case-correction.md).
 
 ## Konfiguration
 
